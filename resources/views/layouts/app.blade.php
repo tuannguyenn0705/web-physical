@@ -34,9 +34,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
-
-    <!-- AvantLink Website Ownership Verification -->
-    <script type="text/javascript" src="http://classic.avantlink.com/affiliate_app_confirm.php?mode=js&authResponse=bd010d0175a9dac1138b0f193b346ec66c4dea17"></script>
 </head>
 <body class="font-sans antialiased bg-slate-50 text-slate-900 selection:bg-amber-400 selection:text-slate-950">
 
