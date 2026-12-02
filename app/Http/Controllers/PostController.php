@@ -68,13 +68,20 @@ class PostController extends Controller
             $relatedPosts = $relatedPosts->concat($morePosts);
         }
 
-        // Top Deals cho Sidebar & In-article Callout
-        $sidebarDeals = Deal::active()
+        // Top Deals cho Sidebar & In-article Callout (ưu tiên Deal khớp sản phẩm của bài viết)
+        $allActiveDeals = Deal::active()
             ->orderByDesc('is_featured')
             ->orderBy('order')
             ->latest()
-            ->take(3)
             ->get();
+
+        if (str_contains(strtolower($post->slug), 'kittyspout')) {
+            $allActiveDeals = $allActiveDeals->sortByDesc(
+                fn (Deal $deal) => str_contains(strtolower($deal->title.$deal->affiliate_url), 'kittyspout') ? 1 : 0
+            )->values();
+        }
+
+        $sidebarDeals = $allActiveDeals->take(3);
 
         // Bài viết đọc nhiều nhất cho Sidebar
         $trendingPosts = Post::published()

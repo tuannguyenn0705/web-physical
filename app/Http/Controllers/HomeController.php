@@ -38,6 +38,11 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
+        $heroKingPost = $featuredPosts->first();
+        $heroKingDeal = $heroKingPost && str_contains(strtolower($heroKingPost->slug), 'kittyspout')
+            ? ($featuredDeals->first(fn (Deal $deal) => str_contains(strtolower($deal->title.$deal->affiliate_url), 'kittyspout')) ?? $featuredDeals->first())
+            : $featuredDeals->first();
+
         $latestPosts = Post::published()
             ->with(['category', 'author'])
             ->latest('published_at')
@@ -52,6 +57,6 @@ class HomeController extends Controller
             ->orderBy('order')
             ->get();
 
-        return view('home', compact('featuredPosts', 'featuredDeals', 'latestPosts', 'categories'));
+        return view('home', compact('featuredPosts', 'featuredDeals', 'latestPosts', 'categories', 'heroKingDeal'));
     }
 }

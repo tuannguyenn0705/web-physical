@@ -1,13 +1,10 @@
 @props(['post'])
 
 @php
-    // Deterministic realistic lab score & USD retail price reference based on post ID
+    $labMeta = $post->labMetadata();
     $seed = ($post->id ?? 1) * 17;
-    $scores = [9.6, 9.4, 9.8, 9.1, 9.5, 9.3, 9.7, 8.9, 9.2];
-    $editorScore = number_format($scores[$seed % count($scores)], 1);
-
-    $priceList = ['$149', '$249', '$119', '$349', '$179', '$429', '$89', '$299', '$199'];
-    $refPrice = $priceList[$seed % count($priceList)];
+    $editorScore = number_format((float) $labMeta['score'], 1);
+    $refPrice = $labMeta['price'];
 
     $badges = [
         ['text' => 'Editor\'s Choice', 'class' => 'bg-amber-500 text-slate-950'],
@@ -15,7 +12,9 @@
         ['text' => 'Lab Verified', 'class' => 'bg-slate-900 text-white'],
         ['text' => 'Best Value', 'class' => 'bg-amber-500 text-slate-950'],
     ];
-    $badge = $badges[$seed % count($badges)];
+    $badge = str_contains(strtolower((string) $post->slug), 'kittyspout')
+        ? ['text' => '59% + 20% OFF', 'class' => 'bg-amber-500 text-slate-950']
+        : $badges[$seed % count($badges)];
 
     $typeLabels = [
         'review' => 'Lab Review',

@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="@yield('meta_description', 'VerdictTC.com — Independent Hands-On Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals')">
     <title>@yield('title', 'VerdictTC.com — Lab-Tested Product Reviews & Daily Deals')</title>
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:site_name" content="VerdictTC.com">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="@yield('title', 'VerdictTC.com — Lab-Tested Product Reviews & Daily Deals')">
+    <meta property="og:description" content="@yield('meta_description', 'VerdictTC.com — Independent Hands-On Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @stack('head')
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -27,6 +34,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
+
+    <!-- AvantLink Website Ownership Verification -->
+    <script type="text/javascript" src="http://classic.avantlink.com/affiliate_app_confirm.php?mode=js&authResponse=bd010d0175a9dac1138b0f193b346ec66c4dea17"></script>
 </head>
 <body class="font-sans antialiased bg-slate-50 text-slate-900 selection:bg-amber-400 selection:text-slate-950">
 

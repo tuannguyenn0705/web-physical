@@ -7,6 +7,8 @@
 
 @php
     $heroKingPost = $featuredPosts->first();
+    $heroKingMeta = $heroKingPost ? $heroKingPost->labMetadata() : null;
+    $heroKingHref = isset($heroKingDeal) && $heroKingDeal ? route('deals.go', $heroKingDeal) : route('deals.index');
     $heroBentoPosts = $featuredPosts->slice(1, 3);
 @endphp
 
@@ -87,13 +89,13 @@
                             @endif
                         </div>
 
-                        {{-- Score 9.8/10 Box --}}
+                        {{-- Score Box --}}
                         <div class="px-3.5 py-2 rounded-2xl bg-slate-950/90 backdrop-blur-md border border-amber-400/40 flex items-center gap-2.5 shadow-lg">
                             <div class="text-right">
                                 <span class="block text-[9px] font-mono uppercase tracking-widest text-amber-400 font-bold">Lab Score</span>
-                                <span class="text-[11px] font-bold text-emerald-400">Outstanding</span>
+                                <span class="text-[11px] font-bold text-emerald-400">{{ $heroKingMeta['score_label'] ?? 'Outstanding' }}</span>
                             </div>
-                            <span class="font-mono text-2xl font-black text-white">9.8<span class="text-xs text-slate-400">/10</span></span>
+                            <span class="font-mono text-2xl font-black text-white">{{ number_format((float) ($heroKingMeta['score'] ?? 9.8), 1) }}<span class="text-xs text-slate-400">/10</span></span>
                         </div>
                     </div>
 
@@ -104,7 +106,7 @@
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
-                                60-Hour Continuous Stress Test
+                                {{ $heroKingMeta['test_duration'] ?? '60-Hour Continuous Stress Test' }}
                             </span>
                             <span>•</span>
                             <span>Tester: {{ $heroKingPost->author->name ?? 'Lead Engineer' }}</span>
@@ -126,15 +128,15 @@
                         <div class="grid grid-cols-3 gap-2.5 sm:gap-4 p-3.5 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 mb-6">
                             <div>
                                 <span class="block text-[10px] font-mono uppercase text-slate-400">Build Standard</span>
-                                <span class="text-xs sm:text-sm font-bold text-white">CNC Alloy & MIL-STD</span>
+                                <span class="text-xs sm:text-sm font-bold text-white">{{ $heroKingMeta['build_standard'] ?? 'CNC Alloy & MIL-STD' }}</span>
                             </div>
                             <div class="border-x border-white/10 px-2.5 sm:px-4">
                                 <span class="block text-[10px] font-mono uppercase text-slate-400">Lowest Street Price</span>
-                                <span class="text-xs sm:text-sm font-mono font-bold text-emerald-400">$279 (-28%)</span>
+                                <span class="text-xs sm:text-sm font-mono font-bold text-emerald-400">{{ ($heroKingMeta['price'] ?? '$279') . ' (' . ($heroKingMeta['discount_badge'] ?? '-28%') . ')' }}</span>
                             </div>
                             <div>
                                 <span class="block text-[10px] font-mono uppercase text-slate-400">Lab Award</span>
-                                <span class="text-xs sm:text-sm font-bold text-amber-400">#1 Pick of 2026</span>
+                                <span class="text-xs sm:text-sm font-bold text-amber-400">{{ $heroKingMeta['award'] ?? '#1 Pick of 2026' }}</span>
                             </div>
                         </div>
 
@@ -148,12 +150,13 @@
                                 </svg>
                             </a>
 
-                            <a href="{{ route('deals.index') }}"
+                            <a href="{{ $heroKingHref }}"
+                               @if(isset($heroKingDeal) && $heroKingDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
                                class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition shadow-md inline-flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                                 </svg>
-                                <span>Compare & Buy Now</span>
+                                <span>{{ $heroKingMeta['primary_cta'] ?? 'Compare & Buy Now' }}</span>
                             </a>
                         </div>
                     </div>
@@ -171,7 +174,10 @@
                 @endphp
 
                 @foreach($heroBentoPosts as $idx => $bentoPost)
-                    @php $meta = $bentoBadges[$idx % count($bentoBadges)]; @endphp
+                    @php
+                        $meta = $bentoBadges[$idx % count($bentoBadges)];
+                        $bentoMeta = $bentoPost->labMetadata();
+                    @endphp
                     <article class="bento-tilt-card group relative bg-slate-50/90 hover:bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 p-4 sm:p-5 shadow-2xs hover:shadow-xl transition-all duration-500 ease-out flex items-center gap-4 flex-1">
                         {{-- Square Product Image --}}
                         <a href="{{ route('posts.show', $bentoPost->slug) }}"
@@ -194,7 +200,7 @@
 
                             {{-- Corner Rating Pill --}}
                             <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/90 text-amber-400 font-mono text-[11px] font-extrabold shadow-xs">
-                                ★ {{ $meta['score'] }}
+                                ★ {{ number_format((float) $bentoMeta['score'], 1) }}
                             </span>
                         </a>
 
@@ -220,7 +226,7 @@
                             <div class="pt-2.5 mt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
                                 <div>
                                     <span class="text-[10px] font-mono text-slate-400 block">Street Price</span>
-                                    <span class="text-xs font-mono font-extrabold text-slate-900">{{ $meta['price'] }}</span>
+                                    <span class="text-xs font-mono font-extrabold text-slate-900">{{ $bentoMeta['price'] }}</span>
                                 </div>
                                 <a href="{{ route('posts.show', $bentoPost->slug) }}"
                                    class="inline-flex items-center gap-1 text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition whitespace-nowrap">

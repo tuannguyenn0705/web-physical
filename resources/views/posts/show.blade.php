@@ -2,22 +2,69 @@
 
 @section('title', $post->title . ' — Hands-On Review & Lowest Price')
 @section('meta_description', $post->excerpt ?? Str::limit(strip_tags($post->content), 160))
+@section('og_type', 'article')
 
 @section('content')
 @php
     $wordCount = str_word_count(strip_tags($post->content));
     $readingMinutes = max(2, (int) ceil($wordCount / 200));
 
-    $seed = ($post->id ?? 1) * 17;
-    $scores = [9.6, 9.4, 9.8, 9.3, 9.5, 9.7, 9.2];
-    $editorScore = $scores[$seed % count($scores)];
-
-    $prices = ['$199', '$279', '$149', '$349', '$129'];
-    $bestPrice = $prices[(($post->id ?? 1) * 19) % count($prices)];
+    $labMeta = $post->labMetadata();
+    $editorScore = $labMeta['score'];
+    $bestPrice = $labMeta['price'];
+    $isBrandDirect = str_contains($labMeta['store_label'], 'KittySpout');
 
     $primaryDeal = isset($sidebarDeals) && $sidebarDeals->count() > 0 ? $sidebarDeals->first() : null;
     $primaryAffiliateUrl = $primaryDeal ? route('deals.go', $primaryDeal) : route('deals.index');
+
+    $seoImageUrl = null;
+    if ($post->featured_image) {
+        $seoImageUrl = (str_starts_with($post->featured_image, 'http://') || str_starts_with($post->featured_image, 'https://') || str_starts_with($post->featured_image, '/'))
+            ? url($post->featured_image)
+            : url(Storage::url($post->featured_image));
+    }
 @endphp
+
+@push('head')
+    @if($seoImageUrl)
+        <meta property="og:image" content="{{ $seoImageUrl }}">
+    @endif
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Review',
+            'headline' => $post->title,
+            'description' => $post->excerpt ?? Str::limit(strip_tags($post->content), 160),
+            'datePublished' => ($post->published_at ?? $post->created_at)?->toIso8601String(),
+            'dateModified' => $post->updated_at?->toIso8601String(),
+            'author' => [
+                '@type' => 'Person',
+                'name' => $post->author->name ?? 'VerdictTC Editorial',
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'VerdictTC.com',
+            ],
+            'itemReviewed' => [
+                '@type' => 'Product',
+                'name' => $post->title,
+                'image' => $seoImageUrl,
+                'offers' => [
+                    '@type' => 'Offer',
+                    'priceCurrency' => 'USD',
+                    'price' => ltrim((string) $bestPrice, '$'),
+                    'availability' => 'https://schema.org/InStock',
+                ],
+            ],
+            'reviewRating' => [
+                '@type' => 'Rating',
+                'ratingValue' => (string) $editorScore,
+                'bestRating' => '10',
+                'worstRating' => '1',
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+@endpush
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 pb-24">
 
@@ -189,15 +236,15 @@
                             </tr>
                             <tr class="bg-slate-50/90">
                                 <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Chassis & Materials</th>
-                                <td class="py-3.5 px-6 text-slate-700">Bead-blasted Anodized Aluminum + Matte Anti-Fingerprint Polycarbonate</td>
+                                <td class="py-3.5 px-6 text-slate-700">{{ $labMeta['chassis_material'] }}</td>
                             </tr>
                             <tr class="bg-white">
                                 <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Lab Stress Test Duration</th>
-                                <td class="py-3.5 px-6 text-slate-700 font-mono font-semibold text-emerald-700">45 Hours Continuous Benchmarking</td>
+                                <td class="py-3.5 px-6 text-slate-700 font-mono font-semibold text-emerald-700">{{ $labMeta['test_duration'] }}</td>
                             </tr>
                             <tr class="bg-slate-50/90">
                                 <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Manufacturer Warranty</th>
-                                <td class="py-3.5 px-6 text-slate-700">1-Year Limited Hardware Warranty + 30-Day Return Guarantee</td>
+                                <td class="py-3.5 px-6 text-slate-700">{{ $labMeta['warranty'] }}</td>
                             </tr>
                             <tr class="bg-white">
                                 <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Overall Lab Rating</th>
@@ -311,7 +358,7 @@
                 <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200/80">
                     <div>
                         <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 block">Where to Buy</span>
-                        <h3 class="text-base font-extrabold text-slate-900">Authorized Retailers</h3>
+                        <h3 class="text-base font-extrabold text-slate-900">{{ $labMeta['store_label'] }}</h3>
                     </div>
                     <div class="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-mono text-xs font-black">
                         ★ {{ number_format((float) $editorScore, 1) }}
@@ -335,16 +382,16 @@
                        @if($primaryDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
                        class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-between transition shadow-sm badge-pulse-emerald">
                         <span class="flex items-center gap-2">
-                            <span>🛒 View on Amazon</span>
+                            <span>🛒 {{ $isBrandDirect ? $labMeta['primary_cta'] : 'View on Amazon' }}</span>
                         </span>
-                        <span class="font-mono text-[11px] bg-black/20 px-2 py-0.5 rounded">Best Price →</span>
+                        <span class="font-mono text-[11px] bg-black/20 px-2 py-0.5 rounded">{{ $isBrandDirect ? '20% Code →' : 'Best Price →' }}</span>
                     </a>
 
                     <a href="{{ $primaryAffiliateUrl }}"
                        @if($primaryDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
                        class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-between transition">
-                        <span>📦 Check Best Buy & B&H</span>
-                        <span class="font-mono text-[11px] text-amber-400">Free Shipping →</span>
+                        <span>{{ $isBrandDirect ? '🎁 ' . $labMeta['secondary_cta'] : '📦 Check Best Buy & B&H' }}</span>
+                        <span class="font-mono text-[11px] text-amber-400">{{ $isBrandDirect ? 'Up to 59% OFF →' : 'Free Shipping →' }}</span>
                     </a>
 
                     <a href="{{ route('deals.index') }}"
@@ -355,7 +402,7 @@
                 </div>
 
                 <p class="text-[11px] text-slate-400 mt-3.5 text-center leading-relaxed">
-                    100% Authentic Retail Stock • 30-Day Easy Returns
+                    {{ $labMeta['guarantee_note'] }}
                 </p>
             </div>
 

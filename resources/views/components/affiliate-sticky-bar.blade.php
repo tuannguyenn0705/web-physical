@@ -5,11 +5,11 @@
 ])
 
 @php
+    $labMeta = $post->labMetadata();
     $affiliateHref = $deal ? route('deals.go', $deal) : route('deals.index');
-    $seed = ($post->id ?? 1) * 19;
-    $prices = ['$199', '$279', '$149', '$349', '$129'];
-    $bestPrice = $prices[$seed % count($prices)];
+    $bestPrice = $labMeta['price'];
     $couponCode = $deal?->coupon_code ?: 'GEARLAB30';
+    $ctaLabel = str_contains($labMeta['store_label'], 'KittySpout') ? 'Claim 20% Off' : 'View Best Deal';
 @endphp
 
 {{-- FLOATING BOTTOM BUY BAR (STICKY MOBILE & DESKTOP SCROLL REVEAL) --}}
@@ -56,7 +56,7 @@
             <a href="{{ $affiliateHref }}"
                @if($deal) target="_blank" rel="noopener noreferrer nofollow" @endif
                class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold transition shadow-md badge-pulse-emerald whitespace-nowrap">
-                <span>View Best Deal</span>
+                <span>{{ $ctaLabel }}</span>
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                 </svg>

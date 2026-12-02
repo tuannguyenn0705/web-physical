@@ -5,12 +5,11 @@
 ])
 
 @php
+    $labMeta = $post->labMetadata();
     $affiliateHref = $deal ? route('deals.go', $deal) : route('deals.index');
-    $seed = ($post->id ?? 1) * 19;
-    $prices = ['$199', '$279', '$149', '$349', '$129'];
-    $bestPrice = $prices[$seed % count($prices)];
-    $oldPrices = ['$249', '$349', '$199', '$429', '$169'];
-    $oldPrice = $oldPrices[$seed % count($oldPrices)];
+    $bestPrice = $labMeta['price'];
+    $oldPrice = $labMeta['old_price'];
+    $isBrandDirect = str_contains($labMeta['store_label'], 'KittySpout');
 @endphp
 
 <section class="bg-white rounded-3xl border-2 border-slate-900 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.1)] overflow-hidden my-8">
@@ -62,12 +61,7 @@
 
         {{-- Sub-score Meter Bars --}}
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-200/70">
-            @foreach([
-                ['label' => 'Build Quality', 'val' => '9.6', 'pct' => '96%'],
-                ['label' => 'Lab Performance', 'val' => '9.5', 'pct' => '95%'],
-                ['label' => 'Ergonomics & UX', 'val' => '9.4', 'pct' => '94%'],
-                ['label' => 'Value for Money', 'val' => '9.7', 'pct' => '97%'],
-            ] as $metric)
+            @foreach($labMeta['sub_scores'] as $metric)
                 <div class="bg-white rounded-xl p-3 border border-slate-200/80">
                     <div class="flex items-center justify-between text-xs mb-1.5">
                         <span class="font-semibold text-slate-600 truncate">{{ $metric['label'] }}</span>
@@ -95,30 +89,14 @@
             </div>
 
             <ul class="space-y-3 text-sm text-slate-700">
-                <li class="flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
-                    <span>Exceptional physical build quality with durable anodized aluminum and tactile finishes.</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
-                    <span>Chart-topping benchmark consistency under extended workloads with minimal thermal throttling.</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
-                    <span>Backed by a reliable manufacturer warranty and frequent retail discounts on Amazon & Best Buy.</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
-                    <span>Generous out-of-the-box accessory bundle with plug-and-play cross-platform compatibility.</span>
-                </li>
+                @foreach($labMeta['pros'] as $proItem)
+                    <li class="flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>{{ $proItem }}</span>
+                    </li>
+                @endforeach
             </ul>
         </div>
 
@@ -134,24 +112,14 @@
             </div>
 
             <ul class="space-y-3 text-sm text-slate-700">
-                <li class="flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-rose-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                    </svg>
-                    <span>Full MSRP is relatively steep unless purchased during a verified seasonal price drop.</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-rose-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                    </svg>
-                    <span>Popular colorways frequently go on backorder during major flash sale events.</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-rose-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                    </svg>
-                    <span>Advanced companion app customization takes a day or two to fully master.</span>
-                </li>
+                @foreach($labMeta['cons'] as $conItem)
+                    <li class="flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-rose-500 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>{{ $conItem }}</span>
+                    </li>
+                @endforeach
             </ul>
         </div>
     </div>
@@ -160,11 +128,11 @@
     <div class="px-5 sm:px-8 py-4 bg-slate-50 border-t border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div class="flex items-start gap-2.5">
             <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-mono font-bold uppercase shrink-0">Buy If</span>
-            <p class="text-slate-600 leading-relaxed">You want class-leading hardware durability, verified top-tier performance, and long-term reliability worth every dollar.</p>
+            <p class="text-slate-600 leading-relaxed">{{ $labMeta['buy_if'] }}</p>
         </div>
         <div class="flex items-start gap-2.5">
             <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono font-bold uppercase shrink-0">Skip If</span>
-            <p class="text-slate-600 leading-relaxed">You only need an entry-level budget option for occasional light use under $50.</p>
+            <p class="text-slate-600 leading-relaxed">{{ $labMeta['skip_if'] }}</p>
         </div>
     </div>
 
@@ -172,21 +140,21 @@
     <div class="px-5 sm:px-8 py-4 bg-white border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <span>Verified Authorized Retailers with Lowest Price:</span>
+            <span>{{ $isBrandDirect ? 'Official Brand Direct Link (Extra 20% Code Auto-Applied):' : 'Verified Authorized Retailers with Lowest Price:' }}</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
             <a href="{{ $affiliateHref }}"
                @if($deal) target="_blank" rel="noopener noreferrer nofollow" @endif
                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-xs">
-                <span>Buy on Amazon</span>
+                <span>{{ $isBrandDirect ? $labMeta['primary_cta'] : 'Buy on Amazon' }}</span>
                 <span class="font-mono text-[11px] bg-slate-950/15 px-1.5 py-0.5 rounded">{{ $bestPrice }}</span>
             </a>
 
             <a href="{{ $affiliateHref }}"
                @if($deal) target="_blank" rel="noopener noreferrer nofollow" @endif
                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs">
-                <span>Check Best Buy / B&H</span>
+                <span>{{ $isBrandDirect ? $labMeta['secondary_cta'] : 'Check Best Buy / B&H' }}</span>
                 <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                 </svg>

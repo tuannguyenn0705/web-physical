@@ -392,6 +392,9 @@ class DatabaseSeeder extends Seeder
         // === 6. Seed Affiliate-Compliant Static Pages ===
         $this->call(PageSeeder::class);
 
+        // === 7. Seed Featured KittySpout Review & Referral Deal (Top of Homepage) ===
+        $this->call(KittySpoutSeeder::class);
+
         // === 7. Update Site Settings ===
         Setting::set('site_name', 'VerdictTC.com');
         Setting::set('site_description', 'Independent Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals');

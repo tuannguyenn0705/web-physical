@@ -16,6 +16,19 @@ class DealSeeder extends Seeder
 
         $sampleDeals = [
             [
+                'title' => 'KittySpout 304 Stainless Steel Cat Water Fountain — Up to 59% OFF + Extra 20% Code',
+                'description' => 'Official KittySpout Cyber Monday deal: 2.2L from $44.95, Wireless 2.0 from $66.95, 4 free gifts + auto-applied 20% off referral discount.',
+                'image' => '/images/deals/kittyspout.svg',
+                'affiliate_url' => 'https://www.kittyspout.com/discount/KHANH26782',
+                'coupon_code' => 'KHANH26782',
+                'badge_text' => '59% + 20% OFF',
+                'sub_badge_text' => 'KittySpout Official',
+                'button_text' => 'Claim 20% Off',
+                'order' => 0,
+                'is_featured' => true,
+                'is_active' => true,
+            ],
+            [
                 'title' => 'Sony WH-1000XM5 Wireless ANC Headphones — $298 (Save $102)',
                 'description' => 'Lowest verified street price of the season on Sony’s #1 rated 30-hour noise-canceling headphones with carry case.',
                 'image' => '/images/deals/sony-xm5.svg',
