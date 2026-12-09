@@ -392,8 +392,11 @@ class DatabaseSeeder extends Seeder
         // === 6. Seed Affiliate-Compliant Static Pages ===
         $this->call(PageSeeder::class);
 
-        // === 7. Seed Featured KittySpout Review & Referral Deal (Top of Homepage) ===
+        // === 7. Seed Featured KittySpout Review & Referral Deal ===
         $this->call(KittySpoutSeeder::class);
+
+        // === 8. Seed Featured HumeHealth Review & Holiday Sale Deal ===
+        $this->call(HumeHealthSeeder::class);
 
         // === 7. Update Site Settings ===
         Setting::set('site_name', 'VerdictTC.com');

@@ -8,8 +8,9 @@
     $labMeta = $post->labMetadata();
     $affiliateHref = $deal ? route('deals.go', $deal) : route('deals.index');
     $bestPrice = $labMeta['price'];
-    $couponCode = $deal?->coupon_code ?: 'GEARLAB30';
-    $ctaLabel = str_contains($labMeta['store_label'], 'KittySpout') ? 'Claim 20% Off' : 'View Best Deal';
+    $isBrandDirect = (bool) ($labMeta['is_brand_direct'] ?? false);
+    $couponCode = $deal?->coupon_code ?? ($isBrandDirect ? null : 'GEARLAB30');
+    $ctaLabel = $labMeta['sticky_cta'] ?? 'View Best Deal';
 @endphp
 
 {{-- FLOATING BOTTOM BUY BAR (STICKY MOBILE & DESKTOP SCROLL REVEAL) --}}
@@ -44,14 +45,20 @@
 
         {{-- Right: Coupon Copy + Affiliate CTA Buttons --}}
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-            <button type="button"
-                    @click="navigator.clipboard.writeText('{{ e($couponCode) }}'); copied = true; setTimeout(() => copied = false, 2000)"
-                    class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-dashed border-amber-400/50 text-xs font-mono font-bold text-amber-300 transition cursor-pointer">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                </svg>
-                <span x-text="copied ? 'COPIED!' : 'Code: {{ e($couponCode) }}'">Code: {{ $couponCode }}</span>
-            </button>
+            @if($couponCode)
+                <button type="button"
+                        @click="navigator.clipboard.writeText('{{ e($couponCode) }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                        class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-dashed border-amber-400/50 text-xs font-mono font-bold text-amber-300 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span x-text="copied ? 'COPIED!' : 'Code: {{ e($couponCode) }}'">Code: {{ $couponCode }}</span>
+                </button>
+            @else
+                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300">
+                    {{ $labMeta['discount_badge'] }}
+                </span>
+            @endif
 
             <a href="{{ $affiliateHref }}"
                @if($deal) target="_blank" rel="noopener noreferrer nofollow" @endif

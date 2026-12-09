@@ -12,10 +12,14 @@
     $labMeta = $post->labMetadata();
     $editorScore = $labMeta['score'];
     $bestPrice = $labMeta['price'];
-    $isBrandDirect = str_contains($labMeta['store_label'], 'KittySpout');
+    $isBrandDirect = (bool) ($labMeta['is_brand_direct'] ?? false);
+    $isHumeHealthPost = str_contains(strtolower((string) $post->slug), 'humehealth');
 
     $primaryDeal = isset($sidebarDeals) && $sidebarDeals->count() > 0 ? $sidebarDeals->first() : null;
     $primaryAffiliateUrl = $primaryDeal ? route('deals.go', $primaryDeal) : route('deals.index');
+    $humePromoHref = $primaryDeal && str_contains(strtolower($primaryDeal->affiliate_url), 'humehealth')
+        ? route('deals.go', $primaryDeal)
+        : 'https://www.humehealth.com/CHI58079';
 
     $seoImageUrl = null;
     if ($post->featured_image) {
@@ -152,7 +156,14 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+                @if($isHumeHealthPost)
+                    <button type="button"
+                            @click="$dispatch('open-hume-promo')"
+                            class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition cursor-pointer">
+                        🎁 Holiday Promo (50% OFF)
+                    </button>
+                @endif
                 <a href="#specs-table-section"
                    class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
                     Tech Specs
@@ -384,14 +395,14 @@
                         <span class="flex items-center gap-2">
                             <span>🛒 {{ $isBrandDirect ? $labMeta['primary_cta'] : 'View on Amazon' }}</span>
                         </span>
-                        <span class="font-mono text-[11px] bg-black/20 px-2 py-0.5 rounded">{{ $isBrandDirect ? '20% Code →' : 'Best Price →' }}</span>
+                        <span class="font-mono text-[11px] bg-black/20 px-2 py-0.5 rounded">{{ $labMeta['primary_badge'] ?? 'Best Price →' }}</span>
                     </a>
 
                     <a href="{{ $primaryAffiliateUrl }}"
                        @if($primaryDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
                        class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-between transition">
                         <span>{{ $isBrandDirect ? '🎁 ' . $labMeta['secondary_cta'] : '📦 Check Best Buy & B&H' }}</span>
-                        <span class="font-mono text-[11px] text-amber-400">{{ $isBrandDirect ? 'Up to 59% OFF →' : 'Free Shipping →' }}</span>
+                        <span class="font-mono text-[11px] text-amber-400">{{ $labMeta['secondary_badge'] ?? 'Free Shipping →' }}</span>
                     </a>
 
                     <a href="{{ route('deals.index') }}"
@@ -537,6 +548,10 @@
 
 {{-- SIGNATURE COMPONENT: FLOATING STICKY AFFILIATE BUY BAR --}}
 <x-affiliate-sticky-bar :post="$post" :deal="$primaryDeal" :score="$editorScore" />
+
+@if($isHumeHealthPost)
+    <x-humehealth-promo-modal :affiliate-url="$humePromoHref" />
+@endif
 
 @push('scripts')
 <script>

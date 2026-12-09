@@ -16,6 +16,19 @@ class DealSeeder extends Seeder
 
         $sampleDeals = [
             [
+                'title' => 'HumeHealth Holiday Sale — Band 2.0 & Body Pod Up to 50% OFF + Extra $20 Referral Bonus',
+                'description' => 'Official HumeHealth Holiday Event: $399 Bundle (50% OFF), Pod from $209 w/ extra $20 referral code, Free Shipping & 45-day returns.',
+                'image' => '/images/deals/humehealth.svg',
+                'affiliate_url' => 'https://www.humehealth.com/CHI58079',
+                'coupon_code' => null,
+                'badge_text' => '50% + $20 OFF',
+                'sub_badge_text' => 'HumeHealth Official',
+                'button_text' => 'Claim Holiday + $20 Off',
+                'order' => 0,
+                'is_featured' => true,
+                'is_active' => true,
+            ],
+            [
                 'title' => 'KittySpout 304 Stainless Steel Cat Water Fountain — Up to 59% OFF + Extra 20% Code',
                 'description' => 'Official KittySpout Cyber Monday deal: 2.2L from $44.95, Wireless 2.0 from $66.95, 4 free gifts + auto-applied 20% off referral discount.',
                 'image' => '/images/deals/kittyspout.svg',

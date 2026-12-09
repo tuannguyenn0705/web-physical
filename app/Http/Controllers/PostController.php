@@ -75,9 +75,9 @@ class PostController extends Controller
             ->latest()
             ->get();
 
-        if (str_contains(strtolower($post->slug), 'kittyspout')) {
+        if ($dealKeyword = $post->matchingDealKeyword()) {
             $allActiveDeals = $allActiveDeals->sortByDesc(
-                fn (Deal $deal) => str_contains(strtolower($deal->title.$deal->affiliate_url), 'kittyspout') ? 1 : 0
+                fn (Deal $deal) => str_contains(strtolower($deal->title.$deal->affiliate_url), $dealKeyword) ? 1 : 0
             )->values();
         }
 

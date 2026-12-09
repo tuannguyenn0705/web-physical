@@ -83,6 +83,22 @@ class Post extends Model
     }
 
     /**
+     * Keyword used to match a product-specific affiliate deal when available.
+     */
+    public function matchingDealKeyword(): ?string
+    {
+        $slug = strtolower((string) $this->slug);
+
+        foreach (['humehealth', 'kittyspout'] as $keyword) {
+            if (str_contains($slug, $keyword)) {
+                return $keyword;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Resolve product-aware lab telemetry, pricing, pros/cons, and CTA metadata for views.
      *
      * @return array<string, mixed>
@@ -91,11 +107,55 @@ class Post extends Model
     {
         $slug = strtolower((string) $this->slug);
 
+        if (str_contains($slug, 'humehealth')) {
+            return [
+                'score' => 9.8,
+                'score_label' => 'Outstanding',
+                'award' => '#1 Health Tech 2026',
+                'card_badge' => '50% OFF HOLIDAY',
+                'build_standard' => '8-Freq BIA & IP68 Band',
+                'chassis_material' => 'Solid Metal Electrodes (Pod 2.0) + IP68 Screen-Free CloudFit Knit (Band 2.0)',
+                'test_duration' => '60-Day DEXA Comparison & 24/7 HRV/Sleep Lab Trial',
+                'warranty' => '45-Day Money-Back Guarantee + 1-Year Warranty (10-Yr Plan Available)',
+                'price' => '$209',
+                'old_price' => '$366',
+                'discount_badge' => '50% OFF + $20 BONUS',
+                'store_label' => 'HumeHealth Official Store',
+                'is_brand_direct' => true,
+                'primary_cta' => 'Claim 50% + $20 Off Referral',
+                'secondary_cta' => 'Shop Band + Pod Bundle ($399)',
+                'primary_badge' => 'Holiday + $20 Off →',
+                'secondary_badge' => 'Free Shipping →',
+                'sticky_cta' => 'Claim 50% + $20 Off',
+                'guarantee_note' => '45-Day Returns • Free Shipping • Extra $20 Referral Off',
+                'buy_if' => 'You want 98%–99% DEXA-accurate full-body composition and a 14-day screen-free longevity band with zero required monthly subscription.',
+                'skip_if' => 'You prefer a bright OLED smartwatch screen for reading messages, taking calls, or viewing turn-by-turn GPS maps on your wrist.',
+                'sub_scores' => [
+                    ['label' => 'DEXA Accuracy', 'val' => '9.9', 'pct' => '99%'],
+                    ['label' => 'Comfort & Battery', 'val' => '9.7', 'pct' => '97%'],
+                    ['label' => 'HealthOS Insights', 'val' => '9.8', 'pct' => '98%'],
+                    ['label' => 'Holiday Bundle Value', 'val' => '9.8', 'pct' => '98%'],
+                ],
+                'pros' => [
+                    '99% body-fat accuracy vs. DEXA on Pod 2.0 (98% on Pod 1.0) using 8-frequency, 5-segment MF-BIA analysis.',
+                    'Screen-free Hume Band 2.0 delivers up to 14-day battery, IP68 waterproofing, HRV, SpO2, skin temp, and blood pressure trends.',
+                    'Zero mandatory subscription for all core Pod scans & Band metrics, plus HSA/FSA eligibility (~30% average tax savings).',
+                    'Holiday Sale cuts up to 50% OFF ($399 Bundle vs $798), plus an extra $20 OFF via referral link (Pod drops from $229 to $209).',
+                ],
+                'cons' => [
+                    'No wrist screen—all detailed workout metrics and readiness coaching live inside the Hume Health smartphone app.',
+                    'Advanced Metabolic Trajectory projections & Pro.f AI Discovery require the optional Hume+ Annual Premium upgrade.',
+                    'Extra CloudFit knit straps ($49 each) and 10-year extended warranty ($35–$46) cost extra if added separately.',
+                ],
+            ];
+        }
+
         if (str_contains($slug, 'kittyspout')) {
             return [
                 'score' => 9.8,
                 'score_label' => 'Outstanding',
                 'award' => '#1 Pet Gear 2026',
+                'card_badge' => '59% + 20% OFF',
                 'build_standard' => '304 Stainless Steel',
                 'chassis_material' => 'Food-Grade 304 Stainless Steel (BPA-Free & Top-Rack Dishwasher Safe)',
                 'test_duration' => '60 Days Multi-Cat Hydration & <20 dB Acoustic Chamber Trial',
@@ -104,8 +164,12 @@ class Post extends Model
                 'old_price' => '$99.95',
                 'discount_badge' => '-55% + 20% OFF',
                 'store_label' => 'KittySpout Official Store',
+                'is_brand_direct' => true,
                 'primary_cta' => 'Claim 20% Off at KittySpout',
                 'secondary_cta' => 'View Cyber Monday Bundles',
+                'primary_badge' => '20% Code →',
+                'secondary_badge' => 'Up to 59% OFF →',
+                'sticky_cta' => 'Claim 20% Off',
                 'guarantee_note' => '365-Day Guarantee • Free Shipping + 4 Cyber Monday Gifts',
                 'buy_if' => 'You want a whisper-quiet (<20–25 dB), whisker-friendly 304 stainless steel fountain backed by a 365-day guarantee and extra 20% off code KHANH26782.',
                 'skip_if' => 'You refuse regular biweekly/monthly carbon filter replacements or prefer a zero-pump manual ceramic bowl.',
@@ -139,6 +203,7 @@ class Post extends Model
             'score' => $scores[$seed % count($scores)],
             'score_label' => 'Outstanding',
             'award' => '#1 Pick of 2026',
+            'card_badge' => null,
             'build_standard' => 'CNC Alloy & MIL-STD',
             'chassis_material' => 'Bead-blasted Anodized Aluminum + Matte Anti-Fingerprint Polycarbonate',
             'test_duration' => '45 Hours Continuous Benchmarking',
@@ -147,8 +212,12 @@ class Post extends Model
             'old_price' => $oldPrices[$priceIdx],
             'discount_badge' => '-28%',
             'store_label' => 'Authorized Retailers',
+            'is_brand_direct' => false,
             'primary_cta' => 'View on Amazon',
             'secondary_cta' => 'Check Best Buy & B&H',
+            'primary_badge' => 'Best Price →',
+            'secondary_badge' => 'Free Shipping →',
+            'sticky_cta' => 'View Best Deal',
             'guarantee_note' => '100% Authentic Retail Stock • 30-Day Easy Returns',
             'buy_if' => 'You want class-leading hardware durability, verified top-tier performance, and long-term reliability worth every dollar.',
             'skip_if' => 'You only need an entry-level budget option for occasional light use under $50.',

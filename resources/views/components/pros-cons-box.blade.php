@@ -9,7 +9,7 @@
     $affiliateHref = $deal ? route('deals.go', $deal) : route('deals.index');
     $bestPrice = $labMeta['price'];
     $oldPrice = $labMeta['old_price'];
-    $isBrandDirect = str_contains($labMeta['store_label'], 'KittySpout');
+    $isBrandDirect = (bool) ($labMeta['is_brand_direct'] ?? false);
 @endphp
 
 <section class="bg-white rounded-3xl border-2 border-slate-900 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.1)] overflow-hidden my-8">
@@ -140,7 +140,7 @@
     <div class="px-5 sm:px-8 py-4 bg-white border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <span>{{ $isBrandDirect ? 'Official Brand Direct Link (Extra 20% Code Auto-Applied):' : 'Verified Authorized Retailers with Lowest Price:' }}</span>
+            <span>{{ $isBrandDirect ? 'Official Brand Direct Link (' . $labMeta['discount_badge'] . '):' : 'Verified Authorized Retailers with Lowest Price:' }}</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">

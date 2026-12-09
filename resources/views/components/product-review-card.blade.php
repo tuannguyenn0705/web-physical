@@ -12,8 +12,8 @@
         ['text' => 'Lab Verified', 'class' => 'bg-slate-900 text-white'],
         ['text' => 'Best Value', 'class' => 'bg-amber-500 text-slate-950'],
     ];
-    $badge = str_contains(strtolower((string) $post->slug), 'kittyspout')
-        ? ['text' => '59% + 20% OFF', 'class' => 'bg-amber-500 text-slate-950']
+    $badge = ! empty($labMeta['card_badge'])
+        ? ['text' => $labMeta['card_badge'], 'class' => 'bg-amber-500 text-slate-950']
         : $badges[$seed % count($badges)];
 
     $typeLabels = [

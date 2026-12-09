@@ -32,6 +32,12 @@
             {{-- Center Live Deal Ticker --}}
             <div class="flex-1 overflow-hidden relative min-w-0">
                 <div class="animate-ticker flex items-center gap-10 whitespace-nowrap text-[11px] font-medium">
+                    <a href="https://www.humehealth.com/CHI58079" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
+                        <span class="px-1.5 py-0.5 bg-rose-600 text-white font-mono font-bold rounded text-[10px] uppercase leading-none">HOLIDAY SALE</span>
+                        <span>HumeHealth Band 2.0 &amp; Body Pod <strong>50% OFF + Extra $20 Referral</strong> (Pod from $209)</span>
+                        <span class="text-amber-400 font-semibold">Claim Deal →</span>
+                    </a>
+                    <span class="text-slate-700">•</span>
                     <a href="https://www.kittyspout.com/discount/KHANH26782" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
                         <span class="px-1.5 py-0.5 bg-emerald-500 text-slate-950 font-mono font-bold rounded text-[10px] uppercase leading-none">CYBER MONDAY</span>
                         <span>KittySpout 304 Stainless Steel Cat Fountain Up to 59% OFF + Extra 20% Code <strong class="text-amber-300 font-mono">KHANH26782</strong></span>

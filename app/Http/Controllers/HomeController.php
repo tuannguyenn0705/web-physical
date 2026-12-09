@@ -39,8 +39,9 @@ class HomeController extends Controller
             ->get();
 
         $heroKingPost = $featuredPosts->first();
-        $heroKingDeal = $heroKingPost && str_contains(strtolower($heroKingPost->slug), 'kittyspout')
-            ? ($featuredDeals->first(fn (Deal $deal) => str_contains(strtolower($deal->title.$deal->affiliate_url), 'kittyspout')) ?? $featuredDeals->first())
+        $dealKeyword = $heroKingPost?->matchingDealKeyword();
+        $heroKingDeal = $dealKeyword
+            ? ($featuredDeals->first(fn (Deal $deal) => str_contains(strtolower($deal->title.$deal->affiliate_url), $dealKeyword)) ?? $featuredDeals->first())
             : $featuredDeals->first();
 
         $latestPosts = Post::published()
