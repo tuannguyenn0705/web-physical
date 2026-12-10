@@ -16,6 +16,19 @@ class DealSeeder extends Seeder
 
         $sampleDeals = [
             [
+                'title' => 'Neurable One EEG ANC Headphones — $499 ($0/mo App + $100 Off GovX Heroes)',
+                'description' => 'USA TODAY Editor’s Pick 2026: 12 dry earpad EEG sensors + 40 mm beryllium drivers. Ships now in the US with Free Returns until Jan 15.',
+                'image' => '/images/deals/neurable-one.svg',
+                'affiliate_url' => 'https://checkout.neurable.com/products/neurable-one?sca_ref=12924224.J9cbraa9Eb&sca_source=verdicttc.com',
+                'coupon_code' => null,
+                'badge_text' => '$399 HEROES / $499',
+                'sub_badge_text' => 'Neurable Official',
+                'button_text' => 'Buy Neurable One',
+                'order' => 0,
+                'is_featured' => true,
+                'is_active' => true,
+            ],
+            [
                 'title' => 'HumeHealth Holiday Sale — Band 2.0 & Body Pod Up to 50% OFF + Extra $20 Referral Bonus',
                 'description' => 'Official HumeHealth Holiday Event: $399 Bundle (50% OFF), Pod from $209 w/ extra $20 referral code, Free Shipping & 45-day returns.',
                 'image' => '/images/deals/humehealth.svg',

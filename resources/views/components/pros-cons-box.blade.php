@@ -40,7 +40,9 @@
                 <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Lowest Price Today</span>
                 <div class="flex items-baseline gap-2">
                     <span class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400">{{ $bestPrice }}</span>
-                    <span class="font-mono text-xs text-slate-500 line-through">{{ $oldPrice }}</span>
+                    @if(! empty($oldPrice) && $oldPrice !== $bestPrice)
+                        <span class="font-mono text-xs text-slate-500 line-through">{{ $oldPrice }}</span>
+                    @endif
                 </div>
             </div>
             <a href="{{ $affiliateHref }}"

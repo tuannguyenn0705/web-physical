@@ -27,6 +27,40 @@
             ? url($post->featured_image)
             : url(Storage::url($post->featured_image));
     }
+
+    $reviewSchemaJson = json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'Review',
+        'headline' => $post->title,
+        'description' => $post->excerpt ?? Str::limit(strip_tags($post->content), 160),
+        'datePublished' => ($post->published_at ?? $post->created_at)?->toIso8601String(),
+        'dateModified' => $post->updated_at?->toIso8601String(),
+        'author' => [
+            '@type' => 'Person',
+            'name' => $post->author->name ?? 'VerdictTC Editorial',
+        ],
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => 'VerdictTC.com',
+        ],
+        'itemReviewed' => [
+            '@type' => 'Product',
+            'name' => $post->title,
+            'image' => $seoImageUrl,
+            'offers' => [
+                '@type' => 'Offer',
+                'priceCurrency' => 'USD',
+                'price' => ltrim((string) $bestPrice, '$'),
+                'availability' => 'https://schema.org/InStock',
+            ],
+        ],
+        'reviewRating' => [
+            '@type' => 'Rating',
+            'ratingValue' => (string) $editorScore,
+            'bestRating' => '10',
+            'worstRating' => '1',
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 @endphp
 
 @push('head')
@@ -34,39 +68,7 @@
         <meta property="og:image" content="{{ $seoImageUrl }}">
     @endif
     <script type="application/ld+json">
-        {!! json_encode([
-            '@context' => 'https://schema.org',
-            '@type' => 'Review',
-            'headline' => $post->title,
-            'description' => $post->excerpt ?? Str::limit(strip_tags($post->content), 160),
-            'datePublished' => ($post->published_at ?? $post->created_at)?->toIso8601String(),
-            'dateModified' => $post->updated_at?->toIso8601String(),
-            'author' => [
-                '@type' => 'Person',
-                'name' => $post->author->name ?? 'VerdictTC Editorial',
-            ],
-            'publisher' => [
-                '@type' => 'Organization',
-                'name' => 'VerdictTC.com',
-            ],
-            'itemReviewed' => [
-                '@type' => 'Product',
-                'name' => $post->title,
-                'image' => $seoImageUrl,
-                'offers' => [
-                    '@type' => 'Offer',
-                    'priceCurrency' => 'USD',
-                    'price' => ltrim((string) $bestPrice, '$'),
-                    'availability' => 'https://schema.org/InStock',
-                ],
-            ],
-            'reviewRating' => [
-                '@type' => 'Rating',
-                'ratingValue' => (string) $editorScore,
-                'bestRating' => '10',
-                'worstRating' => '1',
-            ],
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        {!! $reviewSchemaJson !!}
     </script>
 @endpush
 

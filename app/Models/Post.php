@@ -89,7 +89,7 @@ class Post extends Model
     {
         $slug = strtolower((string) $this->slug);
 
-        foreach (['humehealth', 'kittyspout'] as $keyword) {
+        foreach (['neurable', 'humehealth', 'kittyspout'] as $keyword) {
             if (str_contains($slug, $keyword)) {
                 return $keyword;
             }
@@ -106,6 +106,49 @@ class Post extends Model
     public function labMetadata(): array
     {
         $slug = strtolower((string) $this->slug);
+
+        if (str_contains($slug, 'neurable')) {
+            return [
+                'score' => 9.6,
+                'score_label' => 'Outstanding',
+                'award' => 'USA TODAY Pick 2026',
+                'card_badge' => '40mm Beryllium + EEG',
+                'build_standard' => '12-Ch EEG & Beryllium',
+                'chassis_material' => 'Anodized Aluminum, Vegan Leather & 12 Dry Fabric EEG Sensors (345 g)',
+                'test_duration' => '12-Hr EEG Battery & 40mm Beryllium Acoustic Evaluation',
+                'warranty' => '1-Year Hardware Warranty + Holiday Free US Returns Until Jan 15',
+                'price' => '$499',
+                'old_price' => null,
+                'discount_badge' => '$0/mo App • $399 GovX',
+                'store_label' => 'Neurable Official Store',
+                'is_brand_direct' => true,
+                'primary_cta' => 'Buy Neurable One ($499)',
+                'secondary_cta' => 'Check $399 Military / Hero Deal',
+                'primary_badge' => 'Ships Now (US) →',
+                'secondary_badge' => '0% Shop Pay →',
+                'sticky_cta' => 'Buy at Neurable',
+                'guarantee_note' => 'Free US Returns Until Jan 15 • 1-Year Warranty • $0/mo App',
+                'buy_if' => 'You want studio-grade 40 mm beryllium ANC headphones with real 12-channel earpad EEG focus telemetry and zero monthly app fees.',
+                'skip_if' => 'You live outside the US (international launches 2027), need >12h battery with sensors on, or want raw 500 Hz EEG research streaming.',
+                'sub_scores' => [
+                    ['label' => 'EEG Sensor Tech', 'val' => '9.8', 'pct' => '98%'],
+                    ['label' => 'Beryllium Audio', 'val' => '9.5', 'pct' => '95%'],
+                    ['label' => 'Comfort & Build', 'val' => '9.4', 'pct' => '94%'],
+                    ['label' => 'Zero-Fee App', 'val' => '9.8', 'pct' => '98%'],
+                ],
+                'pros' => [
+                    '12 dry fabric EEG sensors (6 per ear cup) knitted cleanly into replaceable memory foam cushions—zero wet gel.',
+                    '40 mm beryllium drivers + Hybrid ANC + 6 mics deliver flagship audiophile sound even with the brain app closed.',
+                    '$0/month subscription: all 8 cognitive metrics (Focus, Brain Battery, Brain Age, APF) come included with purchase.',
+                    'Fast USB-C charging (15 min = 2h), Bluetooth 5.2 (AAC/aptX) with 2-device multipoint, plus 3.5 mm wired cable included.',
+                ],
+                'cons' => [
+                    'EEG cuts battery from 22h (audio-only) to 12h, and auto-disables below 20% charge, while charging, or on 3.5 mm cable.',
+                    'US street addresses only ($15 shipping, 5–8 business days); international rollout is not expected until 2027.',
+                    'At 345 g (12 oz) and $499 MSRP (or $399 w/ GovX verification), it is heavier and pricier than standard ANC cans.',
+                ],
+            ];
+        }
 
         if (str_contains($slug, 'humehealth')) {
             return [

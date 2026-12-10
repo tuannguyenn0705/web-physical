@@ -32,6 +32,12 @@
             {{-- Center Live Deal Ticker --}}
             <div class="flex-1 overflow-hidden relative min-w-0">
                 <div class="animate-ticker flex items-center gap-10 whitespace-nowrap text-[11px] font-medium">
+                    <a href="https://checkout.neurable.com/products/neurable-one?sca_ref=12924224.J9cbraa9Eb&sca_source=verdicttc.com" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
+                        <span class="px-1.5 py-0.5 bg-blue-600 text-white font-mono font-bold rounded text-[10px] uppercase leading-none">EDITOR PICK</span>
+                        <span>Neurable One 12-Sensor EEG + 40mm Beryllium ANC Headphones ($499 • $0/mo App)</span>
+                        <span class="text-amber-400 font-semibold">Shop Direct →</span>
+                    </a>
+                    <span class="text-slate-700">•</span>
                     <a href="https://www.humehealth.com/CHI58079" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
                         <span class="px-1.5 py-0.5 bg-rose-600 text-white font-mono font-bold rounded text-[10px] uppercase leading-none">HOLIDAY SALE</span>
                         <span>HumeHealth Band 2.0 &amp; Body Pod <strong>50% OFF + Extra $20 Referral</strong> (Pod from $209)</span>

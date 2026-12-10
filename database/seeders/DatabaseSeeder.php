@@ -398,6 +398,9 @@ class DatabaseSeeder extends Seeder
         // === 8. Seed Featured HumeHealth Review & Holiday Sale Deal ===
         $this->call(HumeHealthSeeder::class);
 
+        // === 9. Seed Visual-First Neurable One Review & Referral Deal ===
+        $this->call(NeurableOneSeeder::class);
+
         // === 7. Update Site Settings ===
         Setting::set('site_name', 'VerdictTC.com');
         Setting::set('site_description', 'Independent Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals');
