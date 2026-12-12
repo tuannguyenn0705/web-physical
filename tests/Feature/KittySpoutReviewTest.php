@@ -34,6 +34,10 @@ class KittySpoutReviewTest extends TestCase
         $reviewResponse->assertSee('Hydration &amp; Playtime Value Bundle', false);
         $reviewResponse->assertSee('Big Cat Family Bundle');
         $reviewResponse->assertSee('Wireless Fountain 2.0');
+        $reviewResponse->assertSee('/images/reviews/kittyspout/kittyspout-unboxing-box.jpg');
+        $reviewResponse->assertSee('/images/reviews/kittyspout/kittyspout-lilac-running.jpg');
+        $reviewResponse->assertSee('/images/reviews/kittyspout/kittyspout-cat-drinking-real.jpg');
+        $reviewResponse->assertSee('Nov 15, 2026');
         $reviewResponse->assertSee('application/ld+json');
     }
 

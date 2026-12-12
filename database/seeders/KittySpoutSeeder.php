@@ -7,6 +7,7 @@ use App\Models\Deal;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -66,6 +67,24 @@ class KittySpoutSeeder extends Seeder
     <h3 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 800; color: #ffffff;">Unlock Extra 20% Off Everything + Cyber Monday Free Gifts</h3>
     <p style="margin: 0 0 16px 0; font-size: 14px; color: #cbd5e1; line-height: 1.6;">Use our direct partner link to auto-apply promo code <strong style="color: #fbbf24;">KHANH26782</strong> in your cart for <strong>20% OFF</strong> eligible items, alongside KittySpout’s Cyber Monday markdowns (up to 59% OFF) and <strong>4 free gifts</strong> on every standalone fountain.</p>
     <p style="margin: 0;"><a href="{$refUrl}" target="_blank" rel="noopener noreferrer nofollow" style="display: inline-block; background-color: #10b981; color: #ffffff; padding: 12px 22px; border-radius: 12px; font-weight: 800; font-size: 14px; text-decoration: none;">Claim 20% Off at KittySpout (KHANH26782) →</a></p>
+</div>
+
+<h2>Hands-On Real-World Unboxing &amp; In-Home Testing Gallery</h2>
+<p>Before diving into the specs, here are real-world photos from unboxing and setting up the <strong>KittySpout 4L (135 oz)</strong> unit in our home kitchen—showing the retail packaging, the Lilac finish with its glowing blue water-level window, and immediate curiosity from our test cat at the stainless steel spout.</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0;">
+    <figure style="margin: 0;">
+        <img src="/images/reviews/kittyspout/kittyspout-unboxing-box.jpg" alt="Real KittySpout 4L 135oz retail box unboxing with cat">
+        <figcaption><strong>1. Retail Unboxing (4L / 135 oz):</strong> Compact shelf-ready KittySpout box right on our kitchen counter as our tabby investigates.</figcaption>
+    </figure>
+    <figure style="margin: 0;">
+        <img src="/images/reviews/kittyspout/kittyspout-lilac-running.jpg" alt="Real KittySpout Lilac fountain running with blue LED water level window">
+        <figcaption><strong>2. Active Stream &amp; Water Window:</strong> Clean 304 stainless steel top tray paired with the Lilac reservoir and bright blue level indicator.</figcaption>
+    </figure>
+    <figure style="margin: 0;">
+        <img src="/images/reviews/kittyspout/kittyspout-cat-drinking-real.jpg" alt="Real cat inspecting and drinking from KittySpout stainless steel spout">
+        <figcaption><strong>3. Instant Cat Acceptance:</strong> Smooth laminar faucet flow drew our cat straight to the steel spout within minutes of setup.</figcaption>
+    </figure>
 </div>
 
 <h2>1. Why Cat Parents Are Switching to KittySpout (Vet Insights &amp; Social Proof)</h2>
@@ -300,7 +319,7 @@ HTML;
                 'status' => 'published',
                 'is_featured' => true,
                 'views_count' => 18450,
-                'published_at' => now(),
+                'published_at' => Carbon::create(2026, 11, 15, 10, 30, 0),
                 'content' => trim($content),
             ]
         );
