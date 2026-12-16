@@ -141,7 +141,7 @@
 
         <a href="{{ route('posts.show', $post->slug) }}"
            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 group-hover:bg-amber-500 group-hover:text-slate-950 text-white text-xs font-bold transition-all duration-300 shadow-2xs whitespace-nowrap">
-            <span>Read Review</span>
+            <span>{{ match($post->type) { 'news' => 'Read News', 'tutorial' => 'Read Guide', default => 'Read Review' } }}</span>
             <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>

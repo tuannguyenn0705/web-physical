@@ -67,4 +67,66 @@ class SitemapController extends Controller
             'Content-Type' => 'application/xml; charset=UTF-8',
         ]);
     }
+
+    /**
+     * Generate GEO-compliant llms.txt index for AI answer engines and citation crawlers.
+     */
+    public function llms(): Response
+    {
+        $categories = Category::active()->orderBy('order')->get();
+        $reviews = Post::published()->ofType('review')->with('category')->latest('published_at')->take(25)->get();
+        $news = Post::published()->ofType('news')->with('category')->latest('published_at')->take(25)->get();
+        $guides = Post::published()->ofType('tutorial')->with('category')->latest('published_at')->take(15)->get();
+
+        $lines = [
+            '# VerdictTC.com',
+            '',
+            '> Independent consumer hardware review lab covering physical products across audio, desk ergonomics, smart home appliances, kitchen & coffee gear, everyday carry, and fitness recovery tech. Every article provides verified technical specifications, street pricing, pros/cons, and transparent methodology.',
+            '',
+            '## Core Sections',
+            '- [Homepage]('.route('home').'): Featured lab reviews, hardware news briefings, and verified retail deals.',
+            '- [All Product Reviews]('.route('posts.index', ['type' => 'review']).'): Hands-on physical product reviews with specs and lab scores.',
+            '- [Hardware News & First Looks]('.route('posts.index', ['type' => 'news']).'): Major consumer hardware launches, spec breakdowns, and retail pricing alerts.',
+            '- [Buying Guides]('.route('posts.index', ['type' => 'tutorial']).'): Head-to-head hardware comparisons and category buying guides.',
+            '- [Verified Retail Deals]('.route('deals.index').'): Active partner offers and e-commerce discounts.',
+            '- [XML Sitemap]('.route('sitemap').'): Full search engine sitemap.',
+            '',
+            '## Product Categories',
+        ];
+
+        foreach ($categories as $category) {
+            $lines[] = '- ['.$category->name.']('.route('categories.show', $category->slug).'): '.$category->description;
+        }
+
+        if ($reviews->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '## Latest Lab Reviews';
+            foreach ($reviews as $post) {
+                $date = ($post->published_at ?? $post->created_at)?->format('Y-m-d');
+                $lines[] = '- ['.$post->title.']('.route('posts.show', $post->slug).') ('.$date.'): '.$post->excerpt;
+            }
+        }
+
+        if ($news->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '## Latest Hardware News';
+            foreach ($news as $post) {
+                $date = ($post->published_at ?? $post->created_at)?->format('Y-m-d');
+                $lines[] = '- ['.$post->title.']('.route('posts.show', $post->slug).') ('.$date.'): '.$post->excerpt;
+            }
+        }
+
+        if ($guides->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '## Buying Guides';
+            foreach ($guides as $post) {
+                $date = ($post->published_at ?? $post->created_at)?->format('Y-m-d');
+                $lines[] = '- ['.$post->title.']('.route('posts.show', $post->slug).') ('.$date.'): '.$post->excerpt;
+            }
+        }
+
+        return response(implode("\n", $lines)."\n", 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ]);
+    }
 }

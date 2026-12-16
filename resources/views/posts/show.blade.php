@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $post->title . ' — Hands-On Review & Lowest Price')
+@section('title', $post->title . match($post->type) { 'news' => ' — Hardware News & Specs | VerdictTC', 'tutorial' => ' — Buying Guide | VerdictTC', default => ' — Lab Review & Specs | VerdictTC' })
 @section('meta_description', $post->excerpt ?? Str::limit(strip_tags($post->content), 160))
 @section('og_type', 'article')
 
@@ -14,6 +14,8 @@
     $bestPrice = $labMeta['price'];
     $isBrandDirect = (bool) ($labMeta['is_brand_direct'] ?? false);
     $isHumeHealthPost = str_contains(strtolower((string) $post->slug), 'humehealth');
+    $faqItems = $labMeta['faqs'] ?? [];
+    $numericPrice = preg_replace('/[^0-9.]/', '', (string) $bestPrice) ?: '0';
 
     $primaryDeal = isset($sidebarDeals) && $sidebarDeals->count() > 0 ? $sidebarDeals->first() : null;
     $primaryAffiliateUrl = $primaryDeal ? route('deals.go', $primaryDeal) : route('deals.index');
@@ -28,48 +30,215 @@
             : url(Storage::url($post->featured_image));
     }
 
-    $reviewSchemaJson = json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'Review',
-        'headline' => $post->title,
-        'description' => $post->excerpt ?? Str::limit(strip_tags($post->content), 160),
-        'datePublished' => ($post->published_at ?? $post->created_at)?->toIso8601String(),
-        'dateModified' => $post->updated_at?->toIso8601String(),
-        'author' => [
-            '@type' => 'Person',
-            'name' => $post->author->name ?? 'VerdictTC Editorial',
+    $publishedIso = ($post->published_at ?? $post->created_at)?->toIso8601String();
+    $modifiedIso = ($post->updated_at ?? $post->published_at ?? $post->created_at)?->toIso8601String();
+    $metaDesc = $post->excerpt ?? Str::limit(strip_tags($post->content), 160);
+    $tagKeywords = $post->tags->pluck('name')->implode(', ');
+
+    $publisherSchema = [
+        '@type' => 'Organization',
+        'name' => 'VerdictTC.com',
+        'url' => url('/'),
+        'logo' => [
+            '@type' => 'ImageObject',
+            'url' => asset('favicon.png?v=3'),
         ],
-        'publisher' => [
-            '@type' => 'Organization',
-            'name' => 'VerdictTC.com',
-        ],
-        'itemReviewed' => [
-            '@type' => 'Product',
-            'name' => $post->title,
-            'image' => $seoImageUrl,
-            'offers' => [
-                '@type' => 'Offer',
-                'priceCurrency' => 'USD',
-                'price' => ltrim((string) $bestPrice, '$'),
-                'availability' => 'https://schema.org/InStock',
+    ];
+
+    if ($post->type === 'news') {
+        $primarySchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'NewsArticle',
+            'headline' => $post->title,
+            'description' => $metaDesc,
+            'image' => $seoImageUrl ? [$seoImageUrl] : [],
+            'datePublished' => $publishedIso,
+            'dateModified' => $modifiedIso,
+            'inLanguage' => 'en-US',
+            'articleSection' => $post->category->name ?? 'Hardware News',
+            'keywords' => $tagKeywords,
+            'mainEntityOfPage' => [
+                '@type' => 'WebPage',
+                '@id' => route('posts.show', $post->slug),
             ],
+            'author' => [
+                '@type' => 'Person',
+                'name' => $post->author->name ?? 'VerdictTC Editorial',
+            ],
+            'publisher' => $publisherSchema,
+        ];
+    } elseif ($post->type === 'tutorial') {
+        $primarySchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => $post->title,
+            'description' => $metaDesc,
+            'image' => $seoImageUrl ? [$seoImageUrl] : [],
+            'datePublished' => $publishedIso,
+            'dateModified' => $modifiedIso,
+            'inLanguage' => 'en-US',
+            'articleSection' => $post->category->name ?? 'Buying Guides',
+            'keywords' => $tagKeywords,
+            'mainEntityOfPage' => [
+                '@type' => 'WebPage',
+                '@id' => route('posts.show', $post->slug),
+            ],
+            'author' => [
+                '@type' => 'Person',
+                'name' => $post->author->name ?? 'VerdictTC Editorial',
+            ],
+            'publisher' => $publisherSchema,
+        ];
+    } else {
+        $positiveNotes = collect($labMeta['pros'] ?? [])->values()->map(fn (string $text, int $idx) => [
+            '@type' => 'ListItem',
+            'position' => $idx + 1,
+            'name' => $text,
+        ])->all();
+
+        $negativeNotes = collect($labMeta['cons'] ?? [])->values()->map(fn (string $text, int $idx) => [
+            '@type' => 'ListItem',
+            'position' => $idx + 1,
+            'name' => $text,
+        ])->all();
+
+        $primarySchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Review',
+            'headline' => $post->title,
+            'description' => $metaDesc,
+            'datePublished' => $publishedIso,
+            'dateModified' => $modifiedIso,
+            'inLanguage' => 'en-US',
+            'mainEntityOfPage' => [
+                '@type' => 'WebPage',
+                '@id' => route('posts.show', $post->slug),
+            ],
+            'author' => [
+                '@type' => 'Person',
+                'name' => $post->author->name ?? 'VerdictTC Editorial',
+            ],
+            'publisher' => $publisherSchema,
+            'itemReviewed' => [
+                '@type' => 'Product',
+                'name' => $post->title,
+                'brand' => [
+                    '@type' => 'Brand',
+                    'name' => $labMeta['brand'] ?? 'VerdictTC Tested',
+                ],
+                'category' => $post->category->name ?? 'Consumer Hardware',
+                'image' => $seoImageUrl,
+                'offers' => [
+                    '@type' => 'Offer',
+                    'priceCurrency' => 'USD',
+                    'price' => $numericPrice,
+                    'availability' => 'https://schema.org/InStock',
+                    'url' => route('posts.show', $post->slug),
+                ],
+            ],
+            'reviewRating' => [
+                '@type' => 'Rating',
+                'ratingValue' => (string) $editorScore,
+                'bestRating' => '10',
+                'worstRating' => '1',
+            ],
+            'positiveNotes' => [
+                '@type' => 'ItemList',
+                'itemListElement' => $positiveNotes,
+            ],
+            'negativeNotes' => [
+                '@type' => 'ItemList',
+                'itemListElement' => $negativeNotes,
+            ],
+        ];
+    }
+
+    $breadcrumbElements = [
+        [
+            '@type' => 'ListItem',
+            'position' => 1,
+            'name' => 'Home',
+            'item' => route('home'),
         ],
-        'reviewRating' => [
-            '@type' => 'Rating',
-            'ratingValue' => (string) $editorScore,
-            'bestRating' => '10',
-            'worstRating' => '1',
+        [
+            '@type' => 'ListItem',
+            'position' => 2,
+            'name' => match($post->type) { 'news' => 'Hardware News', 'tutorial' => 'Buying Guides', default => 'Product Reviews' },
+            'item' => route('posts.index', ['type' => $post->type ?: 'review']),
         ],
+    ];
+
+    if ($post->category) {
+        $breadcrumbElements[] = [
+            '@type' => 'ListItem',
+            'position' => 3,
+            'name' => $post->category->name,
+            'item' => route('categories.show', $post->category->slug),
+        ];
+        $breadcrumbElements[] = [
+            '@type' => 'ListItem',
+            'position' => 4,
+            'name' => $post->title,
+            'item' => route('posts.show', $post->slug),
+        ];
+    } else {
+        $breadcrumbElements[] = [
+            '@type' => 'ListItem',
+            'position' => 3,
+            'name' => $post->title,
+            'item' => route('posts.show', $post->slug),
+        ];
+    }
+
+    $breadcrumbSchemaJson = json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => $breadcrumbElements,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+    $faqSchemaJson = count($faqItems) > 0
+        ? json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => collect($faqItems)->map(fn (array $faq) => [
+                '@type' => 'Question',
+                'name' => $faq['q'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $faq['a'],
+                ],
+            ])->values()->all(),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        : null;
+
+    $reviewSchemaJson = json_encode($primarySchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 @endphp
 
 @push('head')
     @if($seoImageUrl)
         <meta property="og:image" content="{{ $seoImageUrl }}">
+        <meta name="twitter:image" content="{{ $seoImageUrl }}">
+    @endif
+    @if($publishedIso)
+        <meta property="article:published_time" content="{{ $publishedIso }}">
+    @endif
+    @if($modifiedIso)
+        <meta property="article:modified_time" content="{{ $modifiedIso }}">
+    @endif
+    @if($post->category)
+        <meta property="article:section" content="{{ $post->category->name }}">
     @endif
     <script type="application/ld+json">
         {!! $reviewSchemaJson !!}
     </script>
+    <script type="application/ld+json">
+        {!! $breadcrumbSchemaJson !!}
+    </script>
+    @if($faqSchemaJson)
+        <script type="application/ld+json">
+            {!! $faqSchemaJson !!}
+        </script>
+    @endif
 @endpush
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 pb-24">
@@ -301,6 +470,29 @@
                             prose-blockquote:border-l-4 prose-blockquote:border-amber-500 prose-blockquote:bg-amber-50/50 prose-blockquote:rounded-r-2xl prose-blockquote:py-3.5 prose-blockquote:px-6 prose-blockquote:not-italic prose-blockquote:font-medium prose-blockquote:text-slate-800">
                     {!! $post->content !!}
                 </div>
+
+                {{-- GEO & Featured-Snippet Quick Answers (FAQ) --}}
+                @if(count($faqItems) > 0)
+                    <section id="quick-answers-faq" class="mt-10 pt-8 border-t border-slate-200/80 scroll-mt-28">
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">Quick Answers &amp; Buyer FAQ</h2>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[10px] font-bold uppercase tracking-wider">Verified Q&amp;A</span>
+                        </div>
+                        <div class="space-y-3">
+                            @foreach($faqItems as $faq)
+                                <details class="group rounded-2xl border border-slate-200/90 bg-slate-50/70 open:bg-white open:border-slate-300 transition" open>
+                                    <summary class="cursor-pointer list-none px-5 py-4 font-bold text-slate-900 text-sm sm:text-base flex items-center justify-between gap-3">
+                                        <span>{{ $faq['q'] }}</span>
+                                        <span class="font-mono text-xs text-slate-400 group-open:rotate-45 transition-transform">+</span>
+                                    </summary>
+                                    <div class="px-5 pb-4 text-sm text-slate-700 leading-relaxed border-t border-slate-100 pt-3">
+                                        {{ $faq['a'] }}
+                                    </div>
+                                </details>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
 
                 {{-- Product Tags --}}
                 @if($post->tags->count() > 0)

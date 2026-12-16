@@ -41,9 +41,10 @@ Route::get('/categories/{slug}', [CategoryController::class, 'show'])->name('cat
 // Tags
 Route::get('/tags/{slug}', [TagController::class, 'show'])->name('tags.show');
 
-// Static Pages & Sitemap
+// Static Pages, Sitemap & GEO llms.txt
 Route::get('/pages/{slug}', [PageController::class, 'show'])->name('pages.show');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
 
 // Newsletter Subscription
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
