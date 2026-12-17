@@ -48,6 +48,7 @@ class DealController extends Controller
     {
         $deal->increment('clicks_count');
 
-        return redirect()->away($deal->affiliate_url);
+        return redirect()->away($deal->affiliate_url)
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 }

@@ -1,6 +1,27 @@
 @extends('layouts.app')
 
-@section('title', 'Product Reviews & Buying Guides' . (request('type') ? ' — ' . ucfirst(request('type')) : ''))
+@php
+    $listingType = in_array(request('type'), ['news', 'review', 'tutorial'], true) ? request('type') : null;
+    $listingPage = max(1, (int) request('page', 1));
+    $listingTitle = match ($listingType) {
+        'news' => 'Hardware News & First Looks',
+        'review' => 'Product Reviews — Specs, Pros & Cons',
+        'tutorial' => 'Buying Guides & Comparisons',
+        default => 'All Product Reviews, News & Buying Guides',
+    };
+@endphp
+
+@section('title', $listingTitle . ($listingPage > 1 ? ' — Page ' . $listingPage : '') . ' | VerdictTC')
+@section('meta_description', match ($listingType) {
+    'news' => 'The latest consumer hardware launches, spec breakdowns, and retail pricing alerts from VerdictTC.',
+    'review' => 'Independent product reviews with verified specs, real pricing, pros and cons, and buyer FAQs across tech, home, fitness, and fashion.',
+    'tutorial' => 'Head-to-head comparisons and buying guides that help you pick the right product the first time.',
+    default => 'Browse every VerdictTC product review, hardware news briefing, and buying guide — with specs, pricing, and verified deals.',
+})
+@section('canonical', route('posts.index', array_filter(['type' => $listingType, 'page' => $listingPage > 1 ? $listingPage : null])))
+@if(request()->filled('search'))
+    @section('meta_robots', 'noindex, follow')
+@endif
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">

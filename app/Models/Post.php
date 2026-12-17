@@ -89,14 +89,29 @@ class Post extends Model
     {
         $slug = strtolower((string) $this->slug);
 
-        foreach (['neurable', 'humehealth', 'kittyspout'] as $keyword) {
-            if (str_contains($slug, $keyword)) {
-                return $keyword;
+        foreach (self::DEAL_KEYWORDS_BY_SLUG_FRAGMENT as $slugFragment => $dealKeyword) {
+            if (str_contains($slug, $slugFragment)) {
+                return $dealKeyword;
             }
         }
 
         return null;
     }
+
+    /**
+     * Slug fragment => keyword found in the matching deal's title or affiliate URL.
+     *
+     * @var array<string, string>
+     */
+    public const DEAL_KEYWORDS_BY_SLUG_FRAGMENT = [
+        'neurable' => 'neurable',
+        'humehealth' => 'humehealth',
+        'kittyspout' => 'kittyspout',
+        'gorilla-wear' => 'gorillawear',
+        'berylove' => 'berylove',
+        'unice-' => 'unice',
+        'danbury-mint' => 'danburymint',
+    ];
 
     /**
      * Resolve product-aware lab telemetry, pricing, pros/cons, and CTA metadata for views.
@@ -195,6 +210,7 @@ class Post extends Model
 
         if (str_contains($slug, 'kittyspout')) {
             return [
+                'review_method' => 'hands_on',
                 'score' => 9.8,
                 'score_label' => 'Outstanding',
                 'award' => '#1 Pet Gear 2026',
@@ -247,6 +263,7 @@ class Post extends Model
         $priceIdx = (($this->id ?? 1) * 19) % count($prices);
 
         return [
+            'is_generic' => true,
             'brand' => 'VerdictTC Tested Hardware',
             'score' => $scores[$seed % count($scores)],
             'score_label' => 'Outstanding',
@@ -297,7 +314,7 @@ class Post extends Model
      */
     protected function productCatalogMetadata(string $slug): ?array
     {
-        $catalog = [
+        $catalog = $this->fashionCatalogMetadata() + [
             'oura-ring-4' => [
                 'brand' => 'Oura',
                 'score' => 9.4,
@@ -857,5 +874,283 @@ class Post extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Research-based verdicts, pricing snapshots, and buyer FAQs for the Fashion, Apparel & Accessories niche.
+     *
+     * Facts come from each brand's official policy pages and public Trustpilot profiles (snapshot: December 2026).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function fashionCatalogMetadata(): array
+    {
+        $fashionSpecLabels = [
+            'materials' => 'Materials & Construction',
+            'testing' => 'How We Evaluated',
+            'warranty' => 'Returns & Guarantee',
+            'rating' => 'Overall Verdict Score',
+            'specs_heading' => 'Product Facts & Store Policies',
+        ];
+
+        return [
+            'gorilla-wear' => [
+                'brand' => 'Gorilla Wear',
+                'product_name' => 'Gorilla Wear Gym Apparel & Lifting Accessories',
+                'review_method' => 'research',
+                'spec_labels' => $fashionSpecLabels,
+                'currency' => 'EUR',
+                'score' => 8.4,
+                'score_label' => 'Recommended',
+                'award' => 'Best Value Lifting Gear',
+                'card_badge' => 'SHIPS IN 24H',
+                'build_standard' => 'Bodybuilding Apparel Since 1982',
+                'chassis_material' => 'Performance gym apparel (S–5XL men, XS–XL women), cotton-padded and silicone lifting straps, wrist wraps, belts, sleeves, gym shoes and bags',
+                'test_duration' => 'Official size guide, shipping & returns policy audit + 2,006 Trustpilot reviews (Dec 2026)',
+                'warranty' => '30-day returns on unworn items (customer-paid label, from €2.95 in NL/BE/DE); defective or wrong items covered',
+                'price' => '€14.99',
+                'old_price' => null,
+                'discount_badge' => 'From €14.99',
+                'store_label' => 'Gorilla Wear Official Store',
+                'is_brand_direct' => true,
+                'primary_cta' => 'Shop Gorilla Wear',
+                'secondary_cta' => 'Check the Size Guide',
+                'primary_badge' => 'Ships in 24h →',
+                'secondary_badge' => 'S–5XL Fits →',
+                'sticky_cta' => 'Shop Gorilla Wear',
+                'guarantee_note' => 'Ships Within 24 Hours • Free EU Shipping Over €99 • 30-Day Returns',
+                'bottom_line' => 'Gorilla Wear is a legit, long-running bodybuilding brand whose lifting accessories are the easiest buy; size up on fitted tops and budget for duties if you order from outside the EU.',
+                'image_caption' => 'Illustrative gym training photo — not a Gorilla Wear product shot.',
+                'buy_if' => 'You lift seriously and want affordable straps, wraps and oversized bodybuilding-cut apparel from a brand with 40+ years of gym heritage and 2,000+ public reviews.',
+                'skip_if' => 'You need free returns, a US-based warehouse with 2-day shipping, or women’s sizes beyond XL.',
+                'sub_scores' => [
+                    ['label' => 'Build & Fabric', 'val' => '8.6', 'pct' => '86%'],
+                    ['label' => 'Fit Consistency', 'val' => '7.6', 'pct' => '76%'],
+                    ['label' => 'Lifting Gear Value', 'val' => '9.0', 'pct' => '90%'],
+                    ['label' => 'Shipping & Returns', 'val' => '8.1', 'pct' => '81%'],
+                ],
+                'pros' => [
+                    'Strong public track record: 4.2/5 TrustScore across 2,006 Trustpilot reviews, with 80% five-star ratings.',
+                    'Budget-friendly lifting accessories — non-padded straps €14.99, wrist wraps €15.99, padded silicone straps €19.99.',
+                    'Orders ship within 24 hours; free shipping over €99 in Europe and over €150 worldwide.',
+                    'Inclusive men’s sizing from S to 5XL with published chest and waist measurements.',
+                ],
+                'cons' => [
+                    'Fit runs inconsistent between cuts — sizing is the most common complaint in customer reviews.',
+                    'Returns are customer-paid (€2.95–€10.50 in Europe) unless the item is defective or incorrect.',
+                    'Prices are in euros and ship from Europe: US delivery takes ~5–21 business days and import duties are on the buyer.',
+                ],
+                'faqs' => [
+                    [
+                        'q' => 'Is Gorilla Wear a legit brand?',
+                        'a' => 'Yes. Gorilla Wear has been part of gym culture since 1982, ships to 100+ countries, and holds a 4.2/5 TrustScore from over 2,000 Trustpilot reviews. Most complaints concern sizing and delivery delays rather than counterfeit or missing orders.',
+                    ],
+                    [
+                        'q' => 'Does Gorilla Wear run small or large?',
+                        'a' => 'It varies by cut. Bodybuilding tank tops and fitted tees tend to run snug, so many buyers size up on tops. Measure your chest and waist and compare them with the official size guide before ordering.',
+                    ],
+                    [
+                        'q' => 'How long does Gorilla Wear take to ship to the US?',
+                        'a' => 'Orders leave the warehouse within 24 hours. Delivery outside Europe is estimated at roughly 5–21 business days, and import duties or taxes are paid by the recipient.',
+                    ],
+                    [
+                        'q' => 'What is the Gorilla Wear return policy?',
+                        'a' => 'Unworn, unwashed items with original tags can be returned within 30 days of delivery. The customer pays return shipping unless the item is defective or incorrect, and refunds are processed within 3–5 business days of the return arriving.',
+                    ],
+                ],
+            ],
+            'berylove' => [
+                'brand' => 'BeryLove',
+                'product_name' => 'BeryLove Prom, Formal & Bridesmaid Dresses',
+                'review_method' => 'research',
+                'spec_labels' => $fashionSpecLabels,
+                'score' => 7.4,
+                'score_label' => 'Good With Caveats',
+                'award' => 'Best Budget Made-to-Order Prom Dress',
+                'card_badge' => 'MADE-TO-ORDER',
+                'build_standard' => 'Made-to-Order Formalwear',
+                'chassis_material' => 'Chiffon, satin and beaded corset prom, formal, wedding-guest and bridesmaid dresses — every size (including standard) is made to order',
+                'test_duration' => 'Shipping, returns & payment policy audit + 47 Trustpilot reviews + live price snapshot (Dec 2026)',
+                'warranty' => '14-day returns on unworn items with tags; buyer pays return shipping; 15–30% restocking fee on multi-item returns',
+                'price' => '$94',
+                'old_price' => null,
+                'discount_badge' => 'Up to $50 Off',
+                'store_label' => 'BeryLove Official Store',
+                'is_brand_direct' => true,
+                'primary_cta' => 'Shop BeryLove Dresses',
+                'secondary_cta' => 'See Holiday Codes',
+                'primary_badge' => 'From $94 →',
+                'secondary_badge' => 'HOLI50 Code →',
+                'sticky_cta' => 'Shop BeryLove',
+                'guarantee_note' => 'Sales Tax Included • Made to Order • PayPal & Major Cards Accepted',
+                'bottom_line' => 'BeryLove offers prom and bridesmaid dresses well under department-store prices, but made-to-order timing and strict returns mean you should order at least 4–6 weeks before your event.',
+                'image_caption' => 'Illustrative prom dress photo — not a BeryLove product shot.',
+                'buy_if' => 'You want a $94–$159 made-to-order prom, formal or bridesmaid dress, can order 4–6 weeks ahead, and are confident in your measurements.',
+                'skip_if' => 'Your event is less than three weeks away, you need to try several sizes, or you want free and easy returns.',
+                'sub_scores' => [
+                    ['label' => 'Style & Price', 'val' => '8.6', 'pct' => '86%'],
+                    ['label' => 'Delivery Speed', 'val' => '6.2', 'pct' => '62%'],
+                    ['label' => 'Return Flexibility', 'val' => '5.8', 'pct' => '58%'],
+                    ['label' => 'Customer Support', 'val' => '8.2', 'pct' => '82%'],
+                ],
+                'pros' => [
+                    'Affordable formalwear: bridesmaid dresses from $94 and beaded prom gowns around $145.',
+                    'Every dress is made to order, so even standard sizes are cut for your order.',
+                    'Sales tax is already included in the listed price.',
+                    'Holiday codes cut up to $50 off: HOLI15 ($15 off $129+), HOLI30 ($30 off $189+), HOLI50 ($50 off $269+).',
+                ],
+                'cons' => [
+                    'Slow total lead time: 5–15 business days of processing plus 7–10 business days of standard shipping ($26.99).',
+                    'Only 14 days to return, buyer-paid return shipping, and customized, clearance and flash-sale items are final sale.',
+                    'Mixed public reputation: 47 Trustpilot reviews with 53% five-star but 26% one-star, mostly about late delivery and fit.',
+                ],
+                'faqs' => [
+                    [
+                        'q' => 'Is BeryLove legit?',
+                        'a' => 'BeryLove is an operating online formalwear store (copyright since 2014) with a claimed Trustpilot profile that responds to negative reviews. Reviews are mixed: buyers praise the styles and support team, while complaints focus on slow made-to-order delivery and fit.',
+                    ],
+                    [
+                        'q' => 'How long does BeryLove take to deliver a dress?',
+                        'a' => 'Allow 5–15 business days for production plus 7–10 business days for standard shipping ($26.99) or 3–8 business days for expedited shipping ($37.99). In practice, order 4–6 weeks before your event.',
+                    ],
+                    [
+                        'q' => 'Can I return a BeryLove dress?',
+                        'a' => 'Yes, within 14 days of delivery if the dress is unworn, unwashed and has all tags. You pay return shipping, the original shipping fee is not refunded, and customized, clearance, flash-sale items and accessories cannot be returned.',
+                    ],
+                    [
+                        'q' => 'Does BeryLove have a discount code?',
+                        'a' => 'During the December 2026 holiday sale BeryLove listed HOLI15, HOLI30 and HOLI50 for $15, $30 and $50 off orders of $129, $189 and $269 or more. Check the site banner for current codes.',
+                    ],
+                ],
+            ],
+            'unice-' => [
+                'brand' => 'UNice',
+                'product_name' => 'UNice Bye Bye Knots 7x5 Glueless Lace Human Hair Wig',
+                'review_method' => 'research',
+                'spec_labels' => $fashionSpecLabels,
+                'score' => 8.8,
+                'score_label' => 'Highly Recommended',
+                'award' => 'Best Beginner Glueless Wig',
+                'card_badge' => 'GLUELESS 7×5',
+                'build_standard' => '100% Human Hair, Pre-Cut Lace',
+                'chassis_material' => '100% human hair, 7×5 pre-cut glueless lace with pre-bleached knots and drawstring band; 150%–180% density options',
+                'test_duration' => 'Product page, return & shipping policy audit + 10,237 Trustpilot reviews (Dec 2026)',
+                'warranty' => '30-day returns with free prepaid label in the US (unused, uncut, unwashed); 30-day price protection',
+                'price' => '$129',
+                'old_price' => '$161.25',
+                'discount_badge' => '-20%',
+                'store_label' => 'UNice Official Store',
+                'is_brand_direct' => true,
+                'primary_cta' => 'Check UNice Wig Price',
+                'secondary_cta' => 'See All Glueless Wigs',
+                'primary_badge' => 'Free US Shipping →',
+                'secondary_badge' => 'Klarna & Afterpay →',
+                'sticky_cta' => 'Shop UNice',
+                'guarantee_note' => 'Free US Shipping • Free US Returns Within 30 Days • 30-Day Price Protection',
+                'bottom_line' => 'UNice’s Bye Bye Knots glueless wigs are among the most beginner-friendly human hair units under $130, backed by 10,000+ reviews and free US returns.',
+                'image_caption' => 'Illustrative hair styling photo — not a UNice product shot.',
+                'buy_if' => 'You want a beginner-friendly, glue-free human hair wig you can put on in minutes, with free US shipping and returns.',
+                'skip_if' => 'You want a full 13×4 frontal for deep side parts, or you plan to customize (cut or dye) the unit before deciding to keep it.',
+                'sub_scores' => [
+                    ['label' => 'Install Ease', 'val' => '9.4', 'pct' => '94%'],
+                    ['label' => 'Natural Hairline', 'val' => '8.8', 'pct' => '88%'],
+                    ['label' => 'Value for Money', 'val' => '8.9', 'pct' => '89%'],
+                    ['label' => 'Shipping & Returns', 'val' => '8.6', 'pct' => '86%'],
+                ],
+                'pros' => [
+                    'Truly glueless install: pre-cut 7×5 lace, pre-bleached knots and an adjustable drawstring band.',
+                    'Huge review base — 4.3 TrustScore across 10,237 Trustpilot reviews, with 355 reviews on the Body Wave listing alone.',
+                    'Free US shipping from Atlanta and California warehouses (2–5 business days) and free US returns within 30 days.',
+                    'Flexible payment with PayPal, Klarna, Afterpay, Zip, Apple Pay and Google Pay, plus 30-day price protection.',
+                ],
+                'cons' => [
+                    '12% of Trustpilot reviews are one-star, mostly citing quality variance or delivery delays.',
+                    'A 7×5 lace offers less parting space than a 13×4 frontal.',
+                    'Returns are void once the band is cut or the hair is washed or dyed, so test the fit before customizing.',
+                ],
+                'faqs' => [
+                    [
+                        'q' => 'Is UNice hair good quality?',
+                        'a' => 'UNice sells 100% human hair (12A grade per the brand) and holds a 4.3 TrustScore from more than 10,000 Trustpilot reviews. Most buyers praise softness and the natural hairline; a minority report shedding or delivery delays.',
+                    ],
+                    [
+                        'q' => 'What does Bye Bye Knots mean on a UNice wig?',
+                        'a' => 'It is UNice’s name for wigs that arrive with pre-bleached knots and pre-cut lace, so the hairline looks natural straight out of the box without bleaching or cutting lace yourself.',
+                    ],
+                    [
+                        'q' => 'Is the UNice glueless wig good for beginners?',
+                        'a' => 'Yes. The 7×5 Bye Bye Knots units use pre-cut lace and an adjustable drawstring, so they can be worn without glue, gel or lace tint — one of the easiest human hair installs for first-time wig wearers.',
+                    ],
+                    [
+                        'q' => 'Can I return a UNice wig?',
+                        'a' => 'US orders can be returned free within 30 days of delivery if the wig is unused, with tags and original packaging. Wigs that have been cut, washed or dyed are not considered unused.',
+                    ],
+                ],
+            ],
+            'danbury-mint' => [
+                'brand' => 'The Danbury Mint',
+                'product_name' => 'Danbury Mint Sterling Silver Jewelry & Collectible Gifts',
+                'review_method' => 'research',
+                'spec_labels' => $fashionSpecLabels,
+                'score' => 6.2,
+                'score_label' => 'Proceed With Caution',
+                'award' => 'Best for Interest-Free Gift Jewelry',
+                'card_badge' => 'PAY IN INSTALLMENTS',
+                'build_standard' => 'Sterling Silver & Gold-Plated Gift Jewelry',
+                'chassis_material' => 'Sterling silver pendants, rings and earring sets, many with 14kt gold plating and diamond accents; plus die-cast cars, dolls and figurines',
+                'test_duration' => 'Official FAQ, product listings, company history & 41 Trustpilot reviews (Dec 2026)',
+                'warranty' => '90-day returns for replacement or refund — call customer service first for a prepaid return label',
+                'price' => '$99',
+                'old_price' => null,
+                'discount_badge' => 'Interest-Free Installments',
+                'store_label' => 'The Danbury Mint',
+                'is_brand_direct' => true,
+                'primary_cta' => 'View Danbury Mint Jewelry',
+                'secondary_cta' => 'Read the Installment Terms',
+                'primary_badge' => 'Pay Monthly →',
+                'secondary_badge' => '90-Day Returns →',
+                'sticky_cta' => 'View Danbury Mint',
+                'guarantee_note' => '90-Day Return Window • Interest-Free Monthly Installments • Since 1969',
+                'bottom_line' => 'The Danbury Mint is a real collectibles company founded in 1969 with a generous 90-day return window, but its low public ratings and subscription-style series mean you should read every checkout term before buying.',
+                'image_caption' => 'Illustrative jewelry photo — not a Danbury Mint product shot.',
+                'buy_if' => 'You want a personalized sentimental gift (pet, birthstone or keepsake pendant) and value spreading the cost over interest-free monthly installments.',
+                'skip_if' => 'You expect solid-gold investment value or resale value, or you want to avoid continuity series that ship and bill monthly.',
+                'sub_scores' => [
+                    ['label' => 'Design & Gift Appeal', 'val' => '7.8', 'pct' => '78%'],
+                    ['label' => 'Material Value', 'val' => '5.6', 'pct' => '56%'],
+                    ['label' => 'Payment Flexibility', 'val' => '8.4', 'pct' => '84%'],
+                    ['label' => 'Customer Experience', 'val' => '4.4', 'pct' => '44%'],
+                ],
+                'pros' => [
+                    'Established company: founded in 1969 and based in Norwalk, Connecticut.',
+                    'Interest-free installments — for example, a diamond-accent pendant split into 3 monthly payments of $35.50.',
+                    '90-day return window for a replacement or full refund, with a return label sent by customer service.',
+                    'Distinctive sentimental designs (pet breeds, hearts, birthstones) that are hard to find at mall jewelers.',
+                ],
+                'cons' => [
+                    'Very low public rating: 1.5/5 TrustScore on Trustpilot from 41 reviews, 86% of them one-star (unclaimed profile).',
+                    'Repeated complaints about monthly series and recurring charges customers say they did not expect.',
+                    'Many pieces are gold-plated sterling silver rather than solid gold, and resale prices are far below retail.',
+                ],
+                'faqs' => [
+                    [
+                        'q' => 'Is the Danbury Mint legit?',
+                        'a' => 'Yes, it is a real company founded in 1969 in Connecticut that sells collectibles and gift jewelry. However, its Trustpilot rating is 1.5/5 from 41 reviews, with complaints about recurring series charges, refunds and stone loss, so read the checkout terms carefully.',
+                    ],
+                    [
+                        'q' => 'Is Danbury Mint jewelry real gold or silver?',
+                        'a' => 'Most current jewelry is solid sterling silver, often finished with 14kt gold plating and set with diamond accents or gemstones. Check each listing for the exact metal, plating and stone details.',
+                    ],
+                    [
+                        'q' => 'How do Danbury Mint installment payments work?',
+                        'a' => 'Choose "Pay in installments" at checkout and your card is charged in interest-free monthly payments, starting when the item ships — for example, 3 payments of $35.50 on a $99 earring set listing.',
+                    ],
+                    [
+                        'q' => 'What is the Danbury Mint return policy?',
+                        'a' => 'You can return an item for any reason within 90 days for a replacement or full refund. Call customer service first so they can send you a return label.',
+                    ],
+                ],
+            ],
+        ];
     }
 }

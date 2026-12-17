@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $post->title . match($post->type) { 'news' => ' — Hardware News & Specs | VerdictTC', 'tutorial' => ' — Buying Guide | VerdictTC', default => ' — Lab Review & Specs | VerdictTC' })
+@section('title', $post->title . match($post->type) { 'news' => ' — Hardware News & Specs | VerdictTC', 'tutorial' => ' — Buying Guide | VerdictTC', default => ' | VerdictTC Reviews' })
 @section('meta_description', $post->excerpt ?? Str::limit(strip_tags($post->content), 160))
 @section('og_type', 'article')
 
@@ -16,6 +16,26 @@
     $isHumeHealthPost = str_contains(strtolower((string) $post->slug), 'humehealth');
     $faqItems = $labMeta['faqs'] ?? [];
     $numericPrice = preg_replace('/[^0-9.]/', '', (string) $bestPrice) ?: '0';
+    $productName = $labMeta['product_name'] ?? $post->title;
+    $priceCurrency = $labMeta['currency'] ?? 'USD';
+    $isGenericMeta = (bool) ($labMeta['is_generic'] ?? false);
+    $reviewMethod = $labMeta['review_method'] ?? 'specs';
+    $scoreLabel = $labMeta['score_label'] ?? "Editor's Choice";
+    $verificationLabel = match ($reviewMethod) {
+        'hands_on' => 'Hands-On Tested',
+        'research' => 'Research-Based Review',
+        default => 'Specs & Pricing Verified',
+    };
+    $imageCaption = $labMeta['image_caption'] ?? ($reviewMethod === 'hands_on'
+        ? 'Retail unit photographed during our hands-on testing.'
+        : 'Representative product image.');
+    $specLabels = array_merge([
+        'materials' => 'Chassis & Materials',
+        'testing' => 'Testing & Research Scope',
+        'warranty' => 'Manufacturer Warranty',
+        'rating' => 'Overall Rating',
+        'specs_heading' => 'Technical Specifications & Key Facts',
+    ], $labMeta['spec_labels'] ?? []);
 
     $primaryDeal = isset($sidebarDeals) && $sidebarDeals->count() > 0 ? $sidebarDeals->first() : null;
     $primaryAffiliateUrl = $primaryDeal ? route('deals.go', $primaryDeal) : route('deals.index');
@@ -67,7 +87,7 @@
             ],
             'publisher' => $publisherSchema,
         ];
-    } elseif ($post->type === 'tutorial') {
+    } elseif ($post->type === 'tutorial' || $isGenericMeta) {
         $primarySchema = [
             '@context' => 'https://schema.org',
             '@type' => 'Article',
@@ -77,7 +97,7 @@
             'datePublished' => $publishedIso,
             'dateModified' => $modifiedIso,
             'inLanguage' => 'en-US',
-            'articleSection' => $post->category->name ?? 'Buying Guides',
+            'articleSection' => $post->category->name ?? ($post->type === 'tutorial' ? 'Buying Guides' : 'Product Reviews'),
             'keywords' => $tagKeywords,
             'mainEntityOfPage' => [
                 '@type' => 'WebPage',
@@ -107,6 +127,7 @@
             '@type' => 'Review',
             'headline' => $post->title,
             'description' => $metaDesc,
+            'image' => $seoImageUrl ? [$seoImageUrl] : [],
             'datePublished' => $publishedIso,
             'dateModified' => $modifiedIso,
             'inLanguage' => 'en-US',
@@ -121,16 +142,16 @@
             'publisher' => $publisherSchema,
             'itemReviewed' => [
                 '@type' => 'Product',
-                'name' => $post->title,
+                'name' => $productName,
                 'brand' => [
                     '@type' => 'Brand',
                     'name' => $labMeta['brand'] ?? 'VerdictTC Tested',
                 ],
-                'category' => $post->category->name ?? 'Consumer Hardware',
+                'category' => $post->category->name ?? 'Consumer Products',
                 'image' => $seoImageUrl,
                 'offers' => [
                     '@type' => 'Offer',
-                    'priceCurrency' => 'USD',
+                    'priceCurrency' => $priceCurrency,
                     'price' => $numericPrice,
                     'availability' => 'https://schema.org/InStock',
                     'url' => route('posts.show', $post->slug),
@@ -276,13 +297,13 @@
         {{-- Top Award Badges & Rating Score Row --}}
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div class="flex flex-wrap items-center gap-2.5">
-                <x-rating-badge :score="$editorScore" label="Editor's Choice" />
+                <x-rating-badge :score="$editorScore" :label="$scoreLabel" />
 
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
                     <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                     </svg>
-                    <span>Hands-On Lab Verified (Verified Test)</span>
+                    <span>{{ $verificationLabel }}</span>
                 </span>
 
                 <span class="text-xs font-mono text-slate-400">
@@ -369,14 +390,18 @@
                 <figure class="mb-8 rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs">
                     <div class="aspect-[16/9] bg-slate-100 overflow-hidden relative">
                         <img src="{{ $showImgSrc }}"
-                             alt="{{ $post->title }}"
+                             alt="{{ $productName }}"
+                             width="1400" height="788"
+                             fetchpriority="high"
                              class="w-full h-full object-cover">
-                        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md text-[10px] font-mono text-white">
-                            Hands-On Photo at VerdictTC Lab
-                        </span>
+                        @if($reviewMethod === 'hands_on')
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md text-[10px] font-mono text-white">
+                                Hands-On Photo by VerdictTC
+                            </span>
+                        @endif
                     </div>
-                    <figcaption class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 text-xs text-slate-500 flex items-center justify-between">
-                        <span>Retail unit photographed during our standardized benchmark suite.</span>
+                    <figcaption class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 text-xs text-slate-500 flex items-center justify-between gap-3">
+                        <span>{{ $imageCaption }}</span>
                         <span class="font-mono font-bold text-slate-700">Score: {{ number_format((float) $editorScore, 1) }}/10</span>
                     </figcaption>
                 </figure>
@@ -404,7 +429,7 @@
                         <svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
-                        <h2 class="text-sm sm:text-base font-extrabold tracking-tight">Technical Specifications & Lab Telemetry</h2>
+                        <h2 class="text-sm sm:text-base font-extrabold tracking-tight">{{ $specLabels['specs_heading'] }}</h2>
                     </div>
                     <span class="text-[11px] font-mono text-amber-400 uppercase">Verified Specs</span>
                 </div>
@@ -417,20 +442,20 @@
                                 <td class="py-3.5 px-6 text-slate-700 font-medium">{{ $post->category->name ?? 'Consumer Hardware & Gear' }}</td>
                             </tr>
                             <tr class="bg-slate-50/90">
-                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Chassis & Materials</th>
+                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">{{ $specLabels['materials'] }}</th>
                                 <td class="py-3.5 px-6 text-slate-700">{{ $labMeta['chassis_material'] }}</td>
                             </tr>
                             <tr class="bg-white">
-                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Lab Stress Test Duration</th>
+                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">{{ $specLabels['testing'] }}</th>
                                 <td class="py-3.5 px-6 text-slate-700 font-mono font-semibold text-emerald-700">{{ $labMeta['test_duration'] }}</td>
                             </tr>
                             <tr class="bg-slate-50/90">
-                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Manufacturer Warranty</th>
+                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">{{ $specLabels['warranty'] }}</th>
                                 <td class="py-3.5 px-6 text-slate-700">{{ $labMeta['warranty'] }}</td>
                             </tr>
                             <tr class="bg-white">
-                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Overall Lab Rating</th>
-                                <td class="py-3.5 px-6 font-mono font-black text-amber-600">{{ number_format((float) $editorScore, 1) }} / 10 (Editor's Choice)</td>
+                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">{{ $specLabels['rating'] }}</th>
+                                <td class="py-3.5 px-6 font-mono font-black text-amber-600">{{ number_format((float) $editorScore, 1) }} / 10 ({{ $scoreLabel }})</td>
                             </tr>
                             <tr class="bg-slate-50/90">
                                 <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Best Street Price Today</th>

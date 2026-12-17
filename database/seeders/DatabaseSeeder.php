@@ -404,6 +404,9 @@ class DatabaseSeeder extends Seeder
         // === 10. Seed 10 Expanded SEO/GEO Physical Product Reviews & Hardware News ===
         $this->call(PhysicalCatalogExpansionSeeder::class);
 
+        // === 11. Seed Fashion, Apparel & Accessories Niche (Category, Deals & 4 Reviews) ===
+        $this->call(FashionNicheSeeder::class);
+
         // === 7. Update Site Settings ===
         Setting::set('site_name', 'VerdictTC.com');
         Setting::set('site_description', 'Independent Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals');

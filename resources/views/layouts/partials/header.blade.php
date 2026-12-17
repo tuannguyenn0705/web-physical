@@ -24,9 +24,9 @@
             <div class="hidden lg:flex items-center gap-2 shrink-0 whitespace-nowrap">
                 <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold uppercase tracking-wider">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    100% Lab Tested
+                    Independent Reviews
                 </span>
-                <span class="text-slate-400 text-[11px]">We buy all retail units independently for hands-on testing</span>
+                <span class="text-slate-400 text-[11px]">Verified specs, real prices &amp; transparent review methods</span>
             </div>
 
             {{-- Center Live Deal Ticker --}}

@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /login
+Disallow: /deals/*/go
+Disallow: /*?search=
+Disallow: /*&search=
 
 # Search & Generative AI Indexing Resources
 Sitemap: https://verdicttc.com/sitemap.xml

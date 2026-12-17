@@ -6,14 +6,14 @@
     <meta name="description" content="@yield('meta_description', 'VerdictTC.com — Independent Hands-On Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
     <title>@yield('title', 'VerdictTC.com — Lab-Tested Product Reviews & Daily Deals')</title>
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
     <link rel="alternate" type="text/plain" href="{{ route('llms') }}" title="VerdictTC LLMs Context">
     <meta property="og:site_name" content="VerdictTC.com">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('title', 'VerdictTC.com — Lab-Tested Product Reviews & Daily Deals')">
     <meta property="og:description" content="@yield('meta_description', 'VerdictTC.com — Independent Hands-On Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals')">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@yield('title', 'VerdictTC.com — Lab-Tested Product Reviews & Daily Deals')">
     <meta name="twitter:description" content="@yield('meta_description', 'VerdictTC.com — Independent Hands-On Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals')">

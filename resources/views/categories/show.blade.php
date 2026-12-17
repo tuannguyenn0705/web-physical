@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', $category->name . ' — Product Reviews & Lab Rankings')
+@section('title', $category->name . ' Reviews & Buying Advice' . ($posts->currentPage() > 1 ? ' — Page ' . $posts->currentPage() : '') . ' | VerdictTC')
+@section('meta_description', Str::limit($category->description ?: 'Independent ' . $category->name . ' reviews with specs, pricing, pros and cons, and verified deals.', 158))
+@section('canonical', route('categories.show', array_filter(['slug' => $category->slug, 'page' => $posts->currentPage() > 1 ? $posts->currentPage() : null])))
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">

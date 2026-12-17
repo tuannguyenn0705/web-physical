@@ -1,9 +1,44 @@
 @extends('layouts.app')
 
-@section('title', 'VerdictTC.com — Hands-On Physical Product Reviews, Lab Benchmarks & Daily Deals')
-@section('meta_description', 'Independent consumer hardware reviews, smart home benchmarks, ergonomic desk setup guides, and verified retail discounts across Amazon, Best Buy, and B&H.')
+@section('title', 'VerdictTC.com — Honest Product Reviews, Buying Guides & Verified Deals')
+@section('meta_description', 'Independent reviews of headphones, smart home gear, kitchen tech, fitness wearables, and fashion — with specs, real pricing, pros and cons, and verified deals.')
+@section('canonical', route('home'))
+
+@push('head')
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'Organization',
+                    '@id' => route('home').'#organization',
+                    'name' => 'VerdictTC.com',
+                    'url' => route('home'),
+                    'logo' => asset('favicon.png?v=3'),
+                ],
+                [
+                    '@type' => 'WebSite',
+                    '@id' => route('home').'#website',
+                    'name' => 'VerdictTC.com',
+                    'url' => route('home'),
+                    'inLanguage' => 'en-US',
+                    'publisher' => ['@id' => route('home').'#organization'],
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => [
+                            '@type' => 'EntryPoint',
+                            'urlTemplate' => route('posts.index').'?search={search_term_string}',
+                        ],
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+            ],
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+@endpush
 
 @section('content')
+<h1 class="sr-only">VerdictTC.com — Independent Product Reviews, Buying Guides and Verified Deals</h1>
 
 @php
     $heroKingPost = $featuredPosts->first();
@@ -30,7 +65,7 @@
                     Spotlight of the Week
                 </span>
                 <span class="text-xs sm:text-sm font-semibold text-slate-600">
-                    Top-performing gear that survived our toughest 60-hour laboratory stress tests
+                    Top-rated picks backed by verified specs, real pricing, and transparent review methods
                 </span>
             </div>
 
@@ -114,11 +149,11 @@
                             <span>{{ number_format($heroKingPost->views_count) }} views</span>
                         </div>
 
-                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-[1.15] mb-3 group-hover:text-amber-300 transition-colors">
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-[1.15] mb-3 group-hover:text-amber-300 transition-colors">
                             <a href="{{ route('posts.show', $heroKingPost->slug) }}">
                                 {{ $heroKingPost->title }}
                             </a>
-                        </h1>
+                        </h2>
 
                         <p class="text-sm sm:text-base text-slate-300 leading-relaxed line-clamp-2 mb-6 max-w-2xl">
                             {{ $heroKingPost->excerpt ?? Str::limit(strip_tags($heroKingPost->content), 170) }}
@@ -190,6 +225,7 @@
                                 @endphp
                                 <img src="{{ $bentoImgSrc }}"
                                      alt="{{ $bentoPost->title }}"
+                                     loading="lazy" decoding="async"
                                      class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-slate-900 to-slate-800 flex flex-col items-center justify-center p-2 text-center group-hover:scale-110 transition-transform duration-500 ease-out">

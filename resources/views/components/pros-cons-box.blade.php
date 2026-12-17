@@ -23,10 +23,10 @@
             <div>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase tracking-wider">
-                        Editor's Choice 2026
+                        {{ $labMeta['award'] ?? ($labMeta['score_label'] ?? 'Our Verdict') }}
                     </span>
                     <span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider">
-                        Verified Lab Test
+                        {{ match ($labMeta['review_method'] ?? 'specs') { 'hands_on' => 'Hands-On Tested', 'research' => 'Research-Based', default => 'Specs Verified' } }}
                     </span>
                 </div>
                 <h2 class="text-base sm:text-lg font-extrabold text-white mt-1">
@@ -56,9 +56,8 @@
     {{-- Executive Summary Paragraph --}}
     <div class="px-5 sm:px-8 pt-6 pb-5 bg-slate-50/70 border-b border-slate-200/80">
         <p class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
-            <strong class="text-slate-950 font-extrabold">Our Lab Bottom Line:</strong>
-            {{ $post->excerpt ?? Str::limit(strip_tags($post->content), 200) }}
-            After 40+ hours of real-world stress testing, it delivers the best balance of industrial build quality, sustained performance, and overall value in its class.
+            <strong class="text-slate-950 font-extrabold">Our Bottom Line:</strong>
+            {{ $labMeta['bottom_line'] ?? ($post->excerpt ?? Str::limit(strip_tags($post->content), 200)) }}
         </p>
 
         {{-- Sub-score Meter Bars --}}

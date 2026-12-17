@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use Carbon\Carbon;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -15,7 +16,9 @@ class SitemapController extends Controller
     public function index(): Response
     {
         $posts = Post::published()->latest('updated_at')->get();
-        $categories = Category::active()->get();
+        $categories = Category::active()
+            ->withMax(['posts' => fn ($query) => $query->published()], 'updated_at')
+            ->get();
         $pages = Page::active()->get();
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
@@ -24,6 +27,9 @@ class SitemapController extends Controller
         $staticUrls = [
             ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily'],
             ['loc' => route('posts.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
+            ['loc' => route('posts.index', ['type' => 'review']), 'priority' => '0.9', 'changefreq' => 'daily'],
+            ['loc' => route('posts.index', ['type' => 'news']), 'priority' => '0.8', 'changefreq' => 'daily'],
+            ['loc' => route('posts.index', ['type' => 'tutorial']), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => route('deals.index'), 'priority' => '0.9', 'changefreq' => 'daily'],
         ];
 
@@ -47,6 +53,9 @@ class SitemapController extends Controller
         foreach ($categories as $category) {
             $xml .= '  <url>'."\n";
             $xml .= '    <loc>'.e(route('categories.show', $category->slug)).'</loc>'."\n";
+            if ($category->posts_max_updated_at) {
+                $xml .= '    <lastmod>'.Carbon::parse($category->posts_max_updated_at)->toAtomString().'</lastmod>'."\n";
+            }
             $xml .= '    <changefreq>weekly</changefreq>'."\n";
             $xml .= '    <priority>0.8</priority>'."\n";
             $xml .= '  </url>'."\n";
@@ -81,7 +90,7 @@ class SitemapController extends Controller
         $lines = [
             '# VerdictTC.com',
             '',
-            '> Independent consumer hardware review lab covering physical products across audio, desk ergonomics, smart home appliances, kitchen & coffee gear, everyday carry, and fitness recovery tech. Every article provides verified technical specifications, street pricing, pros/cons, and transparent methodology.',
+            '> Independent consumer hardware review lab covering physical products across audio, desk ergonomics, smart home appliances, kitchen & coffee gear, everyday carry, fitness recovery tech, and fashion, apparel & accessories. Every article provides verified technical specifications, street pricing, pros/cons, and transparent methodology.',
             '',
             '## Core Sections',
             '- [Homepage]('.route('home').'): Featured lab reviews, hardware news briefings, and verified retail deals.',
