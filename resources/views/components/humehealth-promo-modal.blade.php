@@ -2,7 +2,7 @@
     'affiliateUrl' => 'https://www.humehealth.com/CHI58079',
 ])
 
-{{-- FLOATING BOTTOM-RIGHT EDITORIAL DEAL CARD FOR HUMEHEALTH (NO SCREEN BLUR) --}}
+{{-- Floating HumeHealth deal card, bottom right --}}
 <div x-data="{ open: true }"
      @keydown.window.escape="open = false"
      @open-hume-promo.window="open = true"
@@ -14,11 +14,11 @@
             x-transition
             @click="open = true"
             class="fixed bottom-20 right-4 sm:right-6 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-950 hover:bg-slate-900 text-white border border-amber-400/50 shadow-xl text-xs font-extrabold transition cursor-pointer">
-        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
         <span>HumeHealth Holiday Sale (50% OFF)</span>
     </button>
 
-    {{-- Docked Bottom-Right Slide-In Card (Zero Backdrop Blur, Article Stays Visible) --}}
+    {{-- Slide-in card. The article stays visible behind it. --}}
     <aside x-show="open"
            x-transition:enter="transition ease-out duration-300 transform"
            x-transition:enter-start="opacity-0 translate-y-6 sm:translate-x-8 sm:translate-y-0"
@@ -28,14 +28,14 @@
            x-transition:leave-end="opacity-0 translate-y-6 sm:translate-x-8 sm:translate-y-0"
            class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[80] w-[calc(100vw-2rem)] max-w-[440px] max-h-[88vh] flex flex-col bg-white rounded-3xl border-2 border-slate-900 shadow-[0_24px_65px_-12px_rgba(15,23,42,0.45)] overflow-hidden"
            role="region"
-           aria-label="HumeHealth Holiday Deal Notification">
+           aria-label="HumeHealth deal">
 
-        {{-- 1. TOP VERDICTTC LAB ALERT BAR --}}
+        {{-- 1. Title bar --}}
         <div class="bg-slate-950 text-white px-4 py-2.5 flex items-center justify-between gap-2 shrink-0 border-b border-slate-800">
             <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
                 <span class="font-mono text-[10px] font-extrabold uppercase tracking-widest text-amber-400 truncate">
-                    VerdictTC Deal Spotlight
+                    Affiliate deal
                 </span>
             </div>
 
@@ -50,57 +50,56 @@
         </div>
 
         <div class="overflow-y-auto flex-1">
-            {{-- 2. OFFICIAL HUMEHEALTH BUNDLE HOLIDAY BANNER --}}
+            {{-- 2. Holiday banner --}}
             <a href="{{ $affiliateUrl }}" target="_blank" rel="noopener noreferrer nofollow" class="block relative bg-slate-900 overflow-hidden group">
                 <img src="https://humehealth.com/cdn/shop/files/BOGO_Hero_image_-_desktop_-_idea_2.webp?v=1796283357&width=1500"
-                     alt="HumeHealth Holiday Bundle Official Banner"
+                     alt="Hume Body Pod and Hume Band 2.0"
                      class="w-full h-36 sm:h-40 object-cover object-center group-hover:scale-105 transition-transform duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
 
                 <div class="absolute top-2.5 left-3 flex items-center gap-1.5">
                     <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-mono text-[10px] font-black uppercase tracking-wider shadow-sm">
-                        50% OFF + $20 BONUS
+                        Up to 50% off
                     </span>
                     <span class="px-2 py-0.5 rounded-md bg-slate-950/80 text-emerald-300 border border-emerald-400/30 font-mono text-[10px] font-bold">
-                        Free Shipping
+                        Prices from December 2026
                     </span>
                 </div>
 
                 <div class="absolute bottom-2.5 inset-x-3.5">
                     <h2 class="text-sm sm:text-base font-extrabold text-white leading-snug group-hover:text-amber-300 transition-colors">
-                        HumeHealth™ Holiday Sale: Pod + Band 2.0 Ecosystem
+                        HumeHealth Holiday Sale: Body Pod and Band 2.0
                     </h2>
                     <p class="text-[11px] text-slate-300 mt-0.5 line-clamp-1">
-                        4.7★ (1.2M+ users) • 45-Day Returns • HSA/FSA Eligible
+                        45-day returns, HSA/FSA eligible
                     </p>
                 </div>
             </a>
 
-            {{-- 3. COMPACT LAB SPEC CHIPS --}}
+            {{-- 3. Key facts --}}
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 grid grid-cols-2 gap-1.5 text-[11px]">
                 <div class="flex items-center gap-1.5 text-slate-700 font-semibold">
                     <span class="text-emerald-600 font-bold">✓</span>
-                    <span>99% DEXA Precision</span>
+                    <span>Scans arms, legs, and torso</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-slate-700 font-semibold">
                     <span class="text-emerald-600 font-bold">✓</span>
-                    <span>14-Day Screenless Band</span>
+                    <span>14-day band battery</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-slate-700 font-semibold">
                     <span class="text-emerald-600 font-bold">✓</span>
-                    <span>$0 Monthly Fee</span>
+                    <span>No required subscription</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-slate-700 font-semibold">
                     <span class="text-emerald-600 font-bold">✓</span>
-                    <span>Extra $20 Partner Off</span>
+                    <span>Extra $20 off with our link</span>
                 </div>
             </div>
 
-            {{-- 4. HORIZONTAL HOT PROMOTIONAL PRODUCT ROWS --}}
+            {{-- 4. Products on sale --}}
             <div class="p-4 space-y-2.5 bg-white">
                 <div class="flex items-center justify-between text-[11px]">
-                    <span class="font-mono font-extrabold uppercase tracking-wider text-slate-500">Top Holiday Picks</span>
-                    <span class="font-bold text-emerald-700">Ref Link Active</span>
+                    <span class="font-mono font-extrabold uppercase tracking-wider text-slate-500">Sale prices</span>
                 </div>
 
                 {{-- Row 1: Hume Holiday Bundle --}}
@@ -112,10 +111,10 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
                             <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[9px] font-black uppercase">50% OFF</span>
-                            <span class="text-[10px] font-bold text-amber-800 truncate">Best Value</span>
+                            <span class="text-[10px] font-bold text-amber-800 truncate">Both devices</span>
                         </div>
                         <h3 class="text-xs font-extrabold text-slate-900 group-hover:text-amber-700 truncate mt-0.5">Hume Holiday Bundle</h3>
-                        <p class="text-[10px] text-slate-500 truncate">Body Pod + Band 2.0 + Free App</p>
+                        <p class="text-[10px] text-slate-500 truncate">Body Pod and Band 2.0</p>
                     </div>
                     <div class="text-right shrink-0">
                         <span class="block font-mono text-sm font-black text-emerald-700">$399</span>
@@ -135,7 +134,7 @@
                             <span class="text-[10px] font-bold text-slate-500 truncate">Wearable</span>
                         </div>
                         <h3 class="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 truncate mt-0.5">Hume Band 2.0</h3>
-                        <p class="text-[10px] text-slate-500 truncate">HRV, SpO2, BP Trends &amp; IP68</p>
+                        <p class="text-[10px] text-slate-500 truncate">Sleep, HRV, and recovery</p>
                     </div>
                     <div class="text-right shrink-0">
                         <span class="block font-mono text-sm font-black text-emerald-700">$249</span>
@@ -151,11 +150,11 @@
                          class="w-14 h-14 rounded-xl object-cover bg-slate-100 shrink-0 border border-slate-200">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono text-[9px] font-black uppercase">35% OFF + $20</span>
-                            <span class="text-[10px] font-bold text-emerald-700 truncate">Smart Scale</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono text-[9px] font-black uppercase">35% OFF</span>
+                            <span class="text-[10px] font-bold text-emerald-700 truncate">Smart scale</span>
                         </div>
-                        <h3 class="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 truncate mt-0.5">Hume Pod 2.0 / Pod 1.0</h3>
-                        <p class="text-[10px] text-slate-500 truncate">99% DEXA • Pod 1.0 $209 w/ Ref</p>
+                        <h3 class="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 truncate mt-0.5">Hume Pod 2.0</h3>
+                        <p class="text-[10px] text-slate-500 truncate">Pod 1.0 is $209 with our link</p>
                     </div>
                     <div class="text-right shrink-0">
                         <span class="block font-mono text-sm font-black text-emerald-700">$249</span>
@@ -165,13 +164,13 @@
             </div>
         </div>
 
-        {{-- 5. FOOTER CTA --}}
+        {{-- 5. Buttons --}}
         <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex items-center gap-2 shrink-0">
             <a href="{{ $affiliateUrl }}"
                target="_blank"
                rel="noopener noreferrer nofollow"
                class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold text-center shadow-sm transition inline-flex items-center justify-center gap-1.5">
-                <span>Claim 50% + $20 Referral Off</span>
+                <span>See HumeHealth prices</span>
                 <span aria-hidden="true">→</span>
             </a>
 

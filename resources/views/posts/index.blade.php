@@ -4,19 +4,19 @@
     $listingType = in_array(request('type'), ['news', 'review', 'tutorial'], true) ? request('type') : null;
     $listingPage = max(1, (int) request('page', 1));
     $listingTitle = match ($listingType) {
-        'news' => 'Hardware News & First Looks',
-        'review' => 'Product Reviews — Specs, Pros & Cons',
+        'news' => 'Hardware News',
+        'review' => 'Product Reviews: Specs, Pros & Cons',
         'tutorial' => 'Buying Guides & Comparisons',
         default => 'All Product Reviews, News & Buying Guides',
     };
 @endphp
 
-@section('title', $listingTitle . ($listingPage > 1 ? ' — Page ' . $listingPage : '') . ' | VerdictTC')
+@section('title', $listingTitle . ($listingPage > 1 ? ', Page ' . $listingPage : '') . ' | VerdictTC')
 @section('meta_description', match ($listingType) {
-    'news' => 'The latest consumer hardware launches, spec breakdowns, and retail pricing alerts from VerdictTC.',
-    'review' => 'Independent product reviews with verified specs, real pricing, pros and cons, and buyer FAQs across tech, home, fitness, and fashion.',
-    'tutorial' => 'Head-to-head comparisons and buying guides that help you pick the right product the first time.',
-    default => 'Browse every VerdictTC product review, hardware news briefing, and buying guide — with specs, pricing, and verified deals.',
+    'news' => 'New consumer hardware, with the main specs, launch prices, and what changed from the last model.',
+    'review' => 'Product reviews with specs, prices, pros and cons, and buyer FAQs for tech, home, fitness, and fashion.',
+    'tutorial' => 'Buying guides and side-by-side comparisons for chairs, air purifiers, and other gear, with a clear pick for each type of buyer.',
+    default => 'Every VerdictTC product review, news article, and buying guide in one place, newest first.',
 })
 @section('canonical', route('posts.index', array_filter(['type' => $listingType, 'page' => $listingPage > 1 ? $listingPage : null])))
 @if(request()->filled('search'))
@@ -36,9 +36,9 @@
                 <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                     @if(request('type'))
                         @switch(request('type'))
-                            @case('news') Unboxing & First Look Hardware News @break
-                            @case('review') In-Depth Product Lab Reviews @break
-                            @case('tutorial') Expert Buying Guides & Comparisons @break
+                            @case('news') Hardware News @break
+                            @case('review') Product Reviews @break
+                            @case('tutorial') Buying Guides & Comparisons @break
                         @endswitch
                     @elseif(request('search'))
                         Search results for: "{{ request('search') }}"
@@ -47,7 +47,7 @@
                     @endif
                 </h1>
                 <p class="text-sm sm:text-base text-slate-500 mt-2 max-w-2xl">
-                    Explore our complete library of hands-on hardware stress tests, objective lab telemetry, and ranked buying recommendations for every budget.
+                    Each article lists the specs and prices we checked, and says whether we used the product ourselves.
                 </p>
             </div>
 
@@ -57,7 +57,7 @@
                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition {{ !request('type') ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
                     All
                 </a>
-                @foreach(['review' => 'Lab Reviews', 'tutorial' => 'Buying Guides', 'news' => 'First Looks'] as $type => $label)
+                @foreach(['review' => 'Reviews', 'tutorial' => 'Buying Guides', 'news' => 'News'] as $type => $label)
                     <a href="{{ route('posts.index', ['type' => $type]) }}"
                        class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition {{ request('type') === $type ? 'bg-amber-500 text-slate-950 shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
                         {{ $label }}

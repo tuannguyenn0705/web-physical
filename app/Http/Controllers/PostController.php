@@ -75,10 +75,10 @@ class PostController extends Controller
             ->latest()
             ->get();
 
-        if ($dealKeyword = $post->matchingDealKeyword()) {
-            $allActiveDeals = $allActiveDeals->sortByDesc(
-                fn (Deal $deal) => str_contains(strtolower($deal->title.$deal->affiliate_url), $dealKeyword) ? 1 : 0
-            )->values();
+        $primaryDeal = $post->findMatchingDeal($allActiveDeals);
+
+        if ($primaryDeal) {
+            $allActiveDeals = $allActiveDeals->reject(fn (Deal $deal): bool => $deal->is($primaryDeal))->prepend($primaryDeal);
         }
 
         $sidebarDeals = $allActiveDeals->take(3);
@@ -91,6 +91,6 @@ class PostController extends Controller
             ->take(4)
             ->get();
 
-        return view('posts.show', compact('post', 'relatedPosts', 'sidebarDeals', 'trendingPosts'));
+        return view('posts.show', compact('post', 'relatedPosts', 'primaryDeal', 'sidebarDeals', 'trendingPosts'));
     }
 }

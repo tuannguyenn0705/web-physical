@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $tag->name . ' — Reviews & News | VerdictTC')
+@section('title', $tag->name . ' Reviews & News | VerdictTC')
 @section('meta_description', 'All VerdictTC reviews, news, and buying guides tagged ' . $tag->name . '.')
 @section('meta_robots', 'noindex, follow')
 

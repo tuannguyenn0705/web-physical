@@ -6,7 +6,7 @@
 
 @php
     $labMeta = $post->labMetadata();
-    $affiliateHref = $deal ? route('deals.go', $deal) : route('deals.index');
+    $affiliateHref = $deal ? route('deals.go', $deal) : null;
     $bestPrice = $labMeta['price'];
     $oldPrice = $labMeta['old_price'];
     $isBrandDirect = (bool) ($labMeta['is_brand_direct'] ?? false);
@@ -26,18 +26,18 @@
                         {{ $labMeta['award'] ?? ($labMeta['score_label'] ?? 'Our Verdict') }}
                     </span>
                     <span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider">
-                        {{ match ($labMeta['review_method'] ?? 'specs') { 'hands_on' => 'Hands-On Tested', 'research' => 'Research-Based', default => 'Specs Verified' } }}
+                        {{ match ($labMeta['review_method'] ?? 'specs') { 'hands_on' => 'Hands-On Tested', 'research' => 'Research-Based', default => 'Spec-Based' } }}
                     </span>
                 </div>
                 <h2 class="text-base sm:text-lg font-extrabold text-white mt-1">
-                    The Quick Verdict & Buying Summary
+                    Quick Verdict
                 </h2>
             </div>
         </div>
 
         <div class="flex items-center gap-3 sm:text-right shrink-0">
             <div>
-                <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Lowest Price Today</span>
+                <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Price when reviewed</span>
                 <div class="flex items-baseline gap-2">
                     <span class="font-mono text-lg sm:text-xl font-extrabold text-emerald-400">{{ $bestPrice }}</span>
                     @if(! empty($oldPrice) && $oldPrice !== $bestPrice)
@@ -45,18 +45,19 @@
                     @endif
                 </div>
             </div>
-            <a href="{{ $affiliateHref }}"
-               @if($deal) target="_blank" rel="noopener noreferrer nofollow" @endif
+            @if($deal)
+            <a href="{{ $affiliateHref }}" target="_blank" rel="noopener noreferrer nofollow"
                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-wider transition shadow-sm whitespace-nowrap">
-                Check Price →
+                Check price →
             </a>
+            @endif
         </div>
     </div>
 
     {{-- Executive Summary Paragraph --}}
     <div class="px-5 sm:px-8 pt-6 pb-5 bg-slate-50/70 border-b border-slate-200/80">
         <p class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
-            <strong class="text-slate-950 font-extrabold">Our Bottom Line:</strong>
+            <strong class="text-slate-950 font-extrabold">Bottom line:</strong>
             {{ $labMeta['bottom_line'] ?? ($post->excerpt ?? Str::limit(strip_tags($post->content), 200)) }}
         </p>
 
@@ -86,7 +87,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
                 </span>
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-900">What We Like (Pros)</h3>
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-900">Pros</h3>
             </div>
 
             <ul class="space-y-3 text-sm text-slate-700">
@@ -109,7 +110,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </span>
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-900">What Could Be Better (Cons)</h3>
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-rose-900">Cons</h3>
             </div>
 
             <ul class="space-y-3 text-sm text-slate-700">
@@ -137,29 +138,26 @@
         </div>
     </div>
 
-    {{-- Multi-Retailer Affiliate Price Comparison Bar --}}
-    <div class="px-5 sm:px-8 py-4 bg-white border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <span>{{ $isBrandDirect ? 'Official Brand Direct Link (' . $labMeta['discount_badge'] . '):' : 'Verified Authorized Retailers with Lowest Price:' }}</span>
-        </div>
+    {{-- Affiliate Bar: shown only when the deal is for this exact product --}}
+    @if($deal)
+        <div class="px-5 sm:px-8 py-4 bg-white border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-bold text-slate-700">
+                {{ $isBrandDirect ? 'Buy from the official store (affiliate link)' : 'Check the current price (affiliate link)' }}
+            </span>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ $affiliateHref }}"
-               @if($deal) target="_blank" rel="noopener noreferrer nofollow" @endif
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-xs">
-                <span>{{ $isBrandDirect ? $labMeta['primary_cta'] : 'Buy on Amazon' }}</span>
-                <span class="font-mono text-[11px] bg-slate-950/15 px-1.5 py-0.5 rounded">{{ $bestPrice }}</span>
-            </a>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ $affiliateHref }}" target="_blank" rel="noopener noreferrer nofollow"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-xs">
+                    <span>{{ $isBrandDirect ? $labMeta['primary_cta'] : ($deal->button_text ?: 'Check current price') }}</span>
+                </a>
 
-            <a href="{{ $affiliateHref }}"
-               @if($deal) target="_blank" rel="noopener noreferrer nofollow" @endif
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs">
-                <span>{{ $isBrandDirect ? $labMeta['secondary_cta'] : 'Check Best Buy / B&H' }}</span>
-                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                </svg>
-            </a>
+                @if($isBrandDirect && ! empty($labMeta['secondary_cta']))
+                    <a href="{{ $affiliateHref }}" target="_blank" rel="noopener noreferrer nofollow"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs">
+                        <span>{{ $labMeta['secondary_cta'] }}</span>
+                    </a>
+                @endif
+            </div>
         </div>
-    </div>
+    @endif
 </section>

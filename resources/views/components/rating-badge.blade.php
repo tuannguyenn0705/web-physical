@@ -1,6 +1,6 @@
 @props([
     'score' => 9.4,
-    'label' => 'Editor\'s Choice',
+    'label' => null,
     'size' => 'md',
     'variant' => 'amber',
 ])

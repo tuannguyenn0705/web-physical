@@ -9,7 +9,7 @@ use App\Models\Post;
 class HomeController extends Controller
 {
     /**
-     * Homepage - displays featured stories, verified AI deals, and latest 9 articles.
+     * Homepage - displays featured stories, partner deals, and the latest 9 articles.
      */
     public function index()
     {
@@ -39,10 +39,7 @@ class HomeController extends Controller
             ->get();
 
         $heroKingPost = $featuredPosts->first();
-        $dealKeyword = $heroKingPost?->matchingDealKeyword();
-        $heroKingDeal = $dealKeyword
-            ? ($featuredDeals->first(fn (Deal $deal) => str_contains(strtolower($deal->title.$deal->affiliate_url), $dealKeyword)) ?? $featuredDeals->first())
-            : $featuredDeals->first();
+        $heroKingDeal = $heroKingPost?->findMatchingDeal(Deal::active()->get());
 
         $latestPosts = Post::published()
             ->with(['category', 'author'])

@@ -1,8 +1,10 @@
 @php
     try {
-        $headerCategories = \App\Models\Category::active()->root()->orderBy('order')->take(5)->get();
+        $headerCategories = \App\Models\Category::active()->root()->orderBy('order')->get();
+        $tickerDeals = \App\Models\Deal::active()->orderByDesc('is_featured')->orderBy('order')->latest()->take(4)->get();
     } catch (\Throwable) {
         $headerCategories = collect();
+        $tickerDeals = collect();
     }
 @endphp
 
@@ -10,8 +12,7 @@
         mobileMenuOpen: false,
         searchOpen: false,
         subscribeOpen: false,
-        searchQuery: '{{ e(request('search', '')) }}',
-        copiedPromo: false
+        searchQuery: @js((string) request('search', ''))
     }"
     @keydown.window.escape="searchOpen = false; subscribeOpen = false; mobileMenuOpen = false"
     @keydown.window.slash.prevent="if (!['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) { searchOpen = true; $nextTick(() => $refs.liveSearchInput?.focus()); }"
@@ -26,68 +27,35 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     Independent Reviews
                 </span>
-                <span class="text-slate-400 text-[11px]">Verified specs, real prices &amp; transparent review methods</span>
+                <span class="text-slate-400 text-[11px]">Specs, prices, pros and cons, and how we reviewed each product</span>
             </div>
 
-            {{-- Center Live Deal Ticker --}}
+            {{-- Center Partner Offer Ticker (built from active featured deals) --}}
             <div class="flex-1 overflow-hidden relative min-w-0">
                 <div class="animate-ticker flex items-center gap-10 whitespace-nowrap text-[11px] font-medium">
-                    <a href="https://checkout.neurable.com/products/neurable-one?sca_ref=12924224.J9cbraa9Eb&sca_source=verdicttc.com" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
-                        <span class="px-1.5 py-0.5 bg-blue-600 text-white font-mono font-bold rounded text-[10px] uppercase leading-none">EDITOR PICK</span>
-                        <span>Neurable One 12-Sensor EEG + 40mm Beryllium ANC Headphones ($499 • $0/mo App)</span>
-                        <span class="text-amber-400 font-semibold">Shop Direct →</span>
-                    </a>
-                    <span class="text-slate-700">•</span>
-                    <a href="https://www.humehealth.com/CHI58079" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
-                        <span class="px-1.5 py-0.5 bg-rose-600 text-white font-mono font-bold rounded text-[10px] uppercase leading-none">HOLIDAY SALE</span>
-                        <span>HumeHealth Band 2.0 &amp; Body Pod <strong>50% OFF + Extra $20 Referral</strong> (Pod from $209)</span>
-                        <span class="text-amber-400 font-semibold">Claim Deal →</span>
-                    </a>
-                    <span class="text-slate-700">•</span>
-                    <a href="https://www.kittyspout.com/discount/KHANH26782" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
-                        <span class="px-1.5 py-0.5 bg-emerald-500 text-slate-950 font-mono font-bold rounded text-[10px] uppercase leading-none">CYBER MONDAY</span>
-                        <span>KittySpout 304 Stainless Steel Cat Fountain Up to 59% OFF + Extra 20% Code <strong class="text-amber-300 font-mono">KHANH26782</strong></span>
-                        <span class="text-amber-400 font-semibold">Claim Deal →</span>
-                    </a>
-                    <span class="text-slate-700">•</span>
-                    <a href="{{ route('deals.index') }}" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
-                        <span class="px-1.5 py-0.5 bg-amber-500 text-slate-950 font-mono font-bold rounded text-[10px] uppercase leading-none">FLASH DEAL</span>
-                        <span>Sony WH-1000XM5 drops 28% on Amazon & Best Buy today</span>
-                        <span class="text-amber-400 font-semibold">Check Price →</span>
-                    </a>
-                    <span class="text-slate-700">•</span>
-                    <a href="{{ route('posts.index', ['type' => 'review']) }}" class="inline-flex items-center gap-2 hover:text-emerald-400 transition">
-                        <span class="px-1.5 py-0.5 bg-emerald-600 text-white font-mono font-bold rounded text-[10px] uppercase leading-none">NEW LAB TEST</span>
-                        <span>We tested 14 Custom Mechanical Keyboards & Ergonomic Chairs for 2026</span>
-                    </a>
-                    <span class="text-slate-700">•</span>
-                    <button type="button"
-                            @click="navigator.clipboard.writeText('GEARLAB30'); copiedPromo = true; setTimeout(() => copiedPromo = false, 2000)"
-                            class="inline-flex items-center gap-1.5 hover:text-amber-300 transition cursor-pointer">
-                        <span>Exclusive 15% OFF Anker & Ugreen GaN Chargers:</span>
-                        <span class="font-mono font-bold text-amber-400 border border-dashed border-amber-400/50 px-1.5 py-0.5 rounded bg-amber-500/10 leading-none"
-                              x-text="copiedPromo ? 'COPIED!' : 'GEARLAB30'">GEARLAB30</span>
-                    </button>
-                    <span class="text-slate-700">•</span>
-                    <a href="{{ route('deals.index') }}" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
-                        <span class="px-1.5 py-0.5 bg-amber-500 text-slate-950 font-mono font-bold rounded text-[10px] uppercase leading-none">PRICE DROP</span>
-                        <span>Live Robot Vacuum & Smart Home price tracker updated hourly</span>
-                    </a>
+                    @foreach($tickerDeals as $tickerDeal)
+                        <a href="{{ route('deals.go', $tickerDeal) }}" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 hover:text-amber-400 transition">
+                            <span class="px-1.5 py-0.5 bg-amber-500 text-slate-950 font-mono font-bold rounded text-[10px] uppercase leading-none">{{ $tickerDeal->badge_text ?: 'Offer' }}</span>
+                            <span>{{ $tickerDeal->title }}</span>
+                        </a>
+                        <span class="text-slate-700" aria-hidden="true">•</span>
+                    @endforeach
+                    <a href="{{ route('deals.index') }}" class="hover:text-amber-400 transition">See all partner offers →</a>
                 </div>
             </div>
 
             {{-- Right Quick Links --}}
             <div class="hidden sm:flex items-center gap-3.5 shrink-0 whitespace-nowrap text-[11px] text-slate-400">
-                <a href="{{ route('pages.show', 'about-us') }}" class="hover:text-white transition">How We Test</a>
+                <a href="{{ route('pages.show', 'about-us') }}" class="hover:text-white transition">How We Review</a>
                 <span class="text-slate-700">|</span>
-                <a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="hover:text-white transition">Editorial Ethics</a>
+                <a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="hover:text-white transition">Affiliate Disclosure</a>
             </div>
         </div>
     </div>
 
     {{-- 2. MAIN COMMERCIAL NAVIGATION BAR --}}
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="h-16 sm:h-20 flex items-center justify-between gap-4">
+        <div class="h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
 
             {{-- Brand Logo (Wirecutter / RTINGS / Uncrate Editorial Style) --}}
             <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
@@ -103,11 +71,11 @@
                             VERDICT<span class="text-amber-500 font-black">TC</span><span class="text-slate-400 font-bold text-xs sm:text-sm">.com</span>
                         </span>
                         <span class="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-widest bg-slate-100 text-slate-700 border border-slate-200 rounded whitespace-nowrap">
-                            GEAR & DEALS
+                            REVIEWS
                         </span>
                     </div>
-                    <span class="text-[10px] font-medium text-slate-500 tracking-wide mt-0.5 whitespace-nowrap">
-                        Independent Product Testing & Buying Guides
+                    <span class="hidden sm:block text-[10px] font-medium text-slate-500 tracking-wide mt-0.5 whitespace-nowrap">
+                        Product Reviews &amp; Buying Guides
                     </span>
                 </div>
             </a>
@@ -122,7 +90,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                         <span class="text-xs text-slate-500 truncate">
-                            {{ request('search') ? 'Searching: "' . request('search') . '"' : 'Search headphones, keyboards, vacuums, promo codes...' }}
+                            {{ request('search') ? 'Searching: "' . request('search') . '"' : 'Search headphones, keyboards, vacuums...' }}
                         </span>
                     </div>
                     <kbd class="hidden lg:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono font-semibold text-slate-500 bg-white border border-slate-200 rounded-md shadow-2xs shrink-0">
@@ -143,13 +111,13 @@
                     </svg>
                 </button>
 
-                {{-- Top Rankings Button --}}
+                {{-- Reviews Button --}}
                 <a href="{{ route('posts.index', ['type' => 'review']) }}"
                    class="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition whitespace-nowrap shrink-0">
                     <svg class="w-4 h-4 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                     </svg>
-                    <span>Top Rankings</span>
+                    <span>Reviews</span>
                 </a>
 
                 {{-- Hot Deals Affiliate Hub CTA --}}
@@ -158,8 +126,7 @@
                     <svg class="w-4 h-4 text-amber-300 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/>
                     </svg>
-                    <span>Daily Deals</span>
-                    <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-slate-950/30 rounded text-amber-200 leading-none">-30%</span>
+                    <span class="sr-only sm:not-sr-only">Deals</span>
                 </a>
 
                 {{-- Price Drop Alerts Subscribe Button --}}
@@ -169,7 +136,7 @@
                     <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                     </svg>
-                    <span>Price Alerts</span>
+                    <span>Newsletter</span>
                 </button>
 
                 {{-- Mobile Menu Toggle --}}
@@ -197,8 +164,7 @@
 
                 <a href="{{ route('posts.index', ['type' => 'review']) }}"
                    class="px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 {{ request('type') === 'review' ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
-                    <span>In-Depth Reviews</span>
-                    <span class="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase bg-amber-100 text-amber-800 rounded leading-none">LAB</span>
+                    <span>Reviews</span>
                 </a>
 
                 <a href="{{ route('posts.index', ['type' => 'tutorial']) }}"
@@ -208,7 +174,7 @@
 
                 <a href="{{ route('posts.index', ['type' => 'news']) }}"
                    class="px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request('type') === 'news' ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
-                    Unboxing & First Looks
+                    Hardware News
                 </a>
 
                 <span class="h-4 w-px bg-slate-200 mx-1 shrink-0"></span>
@@ -216,16 +182,13 @@
                 {{-- Dynamic Categories from DB --}}
                 @foreach($headerCategories as $navCat)
                     <a href="{{ route('categories.show', $navCat->slug) }}"
+                       title="{{ $navCat->name }}"
                        class="px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request()->is('categories/' . $navCat->slug) ? 'bg-amber-500 text-slate-950 font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
-                        {{ $navCat->name }}
+                        {{ Str::before(Str::before($navCat->name, ' &'), ',') }}
                     </a>
                 @endforeach
             </div>
 
-            <div class="hidden xl:flex items-center gap-2 shrink-0 whitespace-nowrap text-[11px] text-slate-500">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                <span>Amazon, Best Buy & Walmart prices synced every 30m</span>
-            </div>
         </nav>
     </div>
 
@@ -245,14 +208,13 @@
                 Home
             </a>
             <a href="{{ route('posts.index', ['type' => 'review']) }}" class="px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-200/80 {{ request('type') === 'review' ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-800' }}">
-                Lab Reviews
+                Product Reviews
             </a>
             <a href="{{ route('posts.index', ['type' => 'tutorial']) }}" class="px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-200/80 {{ request('type') === 'tutorial' ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-800' }}">
                 Buying Guides
             </a>
             <a href="{{ route('deals.index') }}" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between">
-                <span>Daily Deals</span>
-                <span class="px-1.5 py-0.5 text-[10px] font-mono bg-emerald-600 text-white rounded leading-none">HOT</span>
+                <span>Deals</span>
             </a>
         </div>
 
@@ -308,11 +270,10 @@
             <div class="p-4 sm:p-5 bg-slate-50/70 space-y-4">
                 <div>
                     <div class="flex items-center justify-between mb-2.5">
-                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">Trending Product Searches</span>
-                        <span class="text-[11px] text-emerald-600 font-semibold">Lab Verified</span>
+                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">Popular searches</span>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        @foreach(['ANC Headphones', 'Wireless Mechanical Keyboards', 'Ergonomic Office Chairs', '140W GaN Chargers', 'Robot Vacuums', '4K OLED Monitors', 'Ultralight Gaming Mice'] as $hotTerm)
+                        @foreach(['Headphones', 'Smart Ring', 'Robot Vacuum', 'Coffee Maker', 'Keychron', 'Office Chair', 'AI Glasses'] as $hotTerm)
                             <a href="{{ route('posts.index', ['search' => $hotTerm]) }}"
                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200/90 hover:border-amber-500 hover:bg-amber-50/40 text-xs font-medium text-slate-700 hover:text-slate-900 transition shadow-2xs">
                                 <svg class="w-3 h-3 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -326,12 +287,12 @@
 
                 <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
                     <div class="flex items-center gap-3">
-                        <a href="{{ route('posts.index', ['type' => 'review']) }}" class="font-semibold text-slate-800 hover:text-amber-600 transition">→ Browse All Lab Reviews</a>
+                        <a href="{{ route('posts.index', ['type' => 'review']) }}" class="font-semibold text-slate-800 hover:text-amber-600 transition">All reviews →</a>
                         <span>•</span>
-                        <a href="{{ route('deals.index') }}" class="font-semibold text-emerald-700 hover:text-emerald-800 transition">→ Verified Promo Codes</a>
+                        <a href="{{ route('deals.index') }}" class="font-semibold text-emerald-700 hover:text-emerald-800 transition">Current deals →</a>
                     </div>
                     <button type="button" @click="searchOpen = false" class="text-slate-400 hover:text-slate-700 font-mono text-[11px] cursor-pointer">
-                        ESC to close
+                        Esc to close
                     </button>
                 </div>
             </div>
@@ -350,11 +311,11 @@
             <div class="flex items-start justify-between gap-4 mb-4">
                 <div>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono text-[10px] font-bold uppercase tracking-wider">
-                        Price Drop Alerts
+                        Newsletter
                     </span>
-                    <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">Get Instant Deal Alerts & Lab Verdicts</h3>
+                    <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">Get new reviews and deals by email</h3>
                     <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                        Never miss 40%+ retail price drops on Amazon, Best Buy, and B&H, plus our latest hands-on hardware test results every week.
+                        We send new reviews, buying guides, and current partner offers.
                     </p>
                 </div>
                 <button type="button" @click="subscribeOpen = false" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
@@ -377,7 +338,7 @@
                 </button>
             </form>
             <p class="text-[11px] text-slate-400 mt-3 text-center">
-                100% spam-free. Unsubscribe with one click anytime.
+                You can unsubscribe at any time.
             </p>
         </div>
     </div>

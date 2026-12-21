@@ -3,20 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="@yield('meta_description', 'VerdictTC.com — Independent Hands-On Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals')">
+    <meta name="description" content="@yield('meta_description', 'Product reviews, comparisons, and buying guides for tech, home, fitness, and fashion, with specs, prices, pros and cons, and buyer FAQs.')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
-    <title>@yield('title', 'VerdictTC.com — Lab-Tested Product Reviews & Daily Deals')</title>
+    <title>@yield('title', 'VerdictTC.com: Product Reviews, Comparisons & Deals')</title>
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <link rel="alternate" type="text/plain" href="{{ route('llms') }}" title="VerdictTC LLMs Context">
     <meta property="og:site_name" content="VerdictTC.com">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:title" content="@yield('title', 'VerdictTC.com — Lab-Tested Product Reviews & Daily Deals')">
-    <meta property="og:description" content="@yield('meta_description', 'VerdictTC.com — Independent Hands-On Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals')">
+    <meta property="og:title" content="@yield('title', 'VerdictTC.com: Product Reviews, Comparisons & Deals')">
+    <meta property="og:description" content="@yield('meta_description', 'Product reviews, comparisons, and buying guides for tech, home, fitness, and fashion, with specs, prices, pros and cons, and buyer FAQs.')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', 'VerdictTC.com — Lab-Tested Product Reviews & Daily Deals')">
-    <meta name="twitter:description" content="@yield('meta_description', 'VerdictTC.com — Independent Hands-On Physical Product Reviews, Lab Benchmarks, Comparisons & Verified Retail Deals')">
+    <meta name="twitter:title" content="@yield('title', 'VerdictTC.com: Product Reviews, Comparisons & Deals')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Product reviews, comparisons, and buying guides for tech, home, fitness, and fashion, with specs, prices, pros and cons, and buyer FAQs.')">
+    @if(! View::hasSection('has_social_image'))
+        <meta property="og:image" content="{{ asset('images/og-default.png') }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:image" content="{{ asset('images/og-default.png') }}">
+    @endif
     @stack('head')
 
     <!-- CSRF Token -->

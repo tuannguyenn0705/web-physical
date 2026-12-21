@@ -1,16 +1,15 @@
 @props([
     'post',
     'deal' => null,
-    'score' => 9.5,
+    'score' => null,
 ])
 
 @php
     $labMeta = $post->labMetadata();
     $affiliateHref = $deal ? route('deals.go', $deal) : route('deals.index');
-    $bestPrice = $labMeta['price'];
-    $isBrandDirect = (bool) ($labMeta['is_brand_direct'] ?? false);
-    $couponCode = $deal?->coupon_code ?? ($isBrandDirect ? null : 'GEARLAB30');
-    $ctaLabel = $labMeta['sticky_cta'] ?? 'View Best Deal';
+    $isGenericMeta = (bool) ($labMeta['is_generic'] ?? false);
+    $couponCode = $deal?->coupon_code;
+    $ctaLabel = $isGenericMeta ? ($deal?->button_text ?: 'Check current price') : $labMeta['sticky_cta'];
 @endphp
 
 {{-- FLOATING BOTTOM BUY BAR (STICKY MOBILE & DESKTOP SCROLL REVEAL) --}}
@@ -29,14 +28,15 @@
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-6">
         {{-- Left: Product Info & Score --}}
         <div class="flex items-center gap-3 min-w-0">
+            @if($score !== null)
             <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-mono font-black text-sm flex items-center justify-center shrink-0 shadow-xs">
                 {{ number_format((float) $score, 1) }}
             </div>
+            @endif
             <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400">Lowest Price Today: {{ $bestPrice }}</span>
-                    <span class="hidden sm:inline-block text-[10px] font-mono bg-white/10 text-amber-300 px-1.5 py-0.5 rounded leading-none">In Stock</span>
-                </div>
+                <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400">
+                    {{ $isGenericMeta ? 'Affiliate link' : 'Price when reviewed: ' . $labMeta['price'] }}
+                </span>
                 <p class="text-xs sm:text-sm font-bold text-white truncate">
                     {{ $post->title }}
                 </p>
@@ -52,9 +52,9 @@
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                     </svg>
-                    <span x-text="copied ? 'COPIED!' : 'Code: {{ e($couponCode) }}'">Code: {{ $couponCode }}</span>
+                    <span x-text="copied ? 'Copied' : 'Code: {{ e($couponCode) }}'">Code: {{ $couponCode }}</span>
                 </button>
-            @else
+            @elseif(! $isGenericMeta && ! empty($labMeta['discount_badge']))
                 <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300">
                     {{ $labMeta['discount_badge'] }}
                 </span>

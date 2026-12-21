@@ -44,11 +44,6 @@
                 Go Back
             </a>
         </div>
-
-        {{-- Security footer note --}}
-        <div class="mt-10 pt-6 border-t border-gray-100 text-xs text-gray-400">
-            <span>VerdictTC.com Security Shield • Independent testing and access protected</span>
-        </div>
     </div>
 </div>
 @endsection

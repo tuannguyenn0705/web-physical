@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'VerdictTC.com — Honest Product Reviews, Buying Guides & Verified Deals')
-@section('meta_description', 'Independent reviews of headphones, smart home gear, kitchen tech, fitness wearables, and fashion — with specs, real pricing, pros and cons, and verified deals.')
+@section('title', 'VerdictTC.com: Product Reviews, Buying Guides & Deals')
+@section('meta_description', 'Reviews of headphones, smart home gear, kitchen tech, wearables, and fashion. Each one covers specs, price, pros and cons, and who should skip it.')
 @section('canonical', route('home'))
 
 @push('head')
@@ -38,12 +38,12 @@
 @endpush
 
 @section('content')
-<h1 class="sr-only">VerdictTC.com — Independent Product Reviews, Buying Guides and Verified Deals</h1>
+<h1 class="sr-only">VerdictTC.com product reviews, buying guides, and deals</h1>
 
 @php
     $heroKingPost = $featuredPosts->first();
     $heroKingMeta = $heroKingPost ? $heroKingPost->labMetadata() : null;
-    $heroKingHref = isset($heroKingDeal) && $heroKingDeal ? route('deals.go', $heroKingDeal) : route('deals.index');
+    $heroKingIsGeneric = (bool) ($heroKingMeta['is_generic'] ?? false);
     $heroBentoPosts = $featuredPosts->slice(1, 3);
 @endphp
 
@@ -62,23 +62,23 @@
             <div class="flex items-center gap-3">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-amber-400 font-mono text-[11px] font-bold uppercase tracking-wider shadow-2xs shrink-0">
                     <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-                    Spotlight of the Week
+                    Featured reviews
                 </span>
                 <span class="text-xs sm:text-sm font-semibold text-slate-600">
-                    Top-rated picks backed by verified specs, real pricing, and transparent review methods
+                    Specs, price, pros and cons, and how we reviewed each product
                 </span>
             </div>
 
             <div class="flex items-center gap-4 text-xs font-bold shrink-0">
                 <a href="#comparison-lab" class="text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 transition">
-                    <span>Head-to-Head Matrix</span>
+                    <span>Compare specs</span>
                     <svg class="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </a>
                 <span class="text-slate-300">|</span>
                 <a href="{{ route('deals.index') }}" class="text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 transition">
-                    <span>Today's Promo Codes →</span>
+                    <span>Current deals →</span>
                 </a>
             </div>
         </div>
@@ -113,7 +113,7 @@
                                 <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                 </svg>
-                                <span>Flagship Winner of the Week</span>
+                                <span>Featured review</span>
                             </span>
 
                             @if($heroKingPost->category)
@@ -125,13 +125,15 @@
                         </div>
 
                         {{-- Score Box --}}
+                        @if(! $heroKingIsGeneric)
                         <div class="px-3.5 py-2 rounded-2xl bg-slate-950/90 backdrop-blur-md border border-amber-400/40 flex items-center gap-2.5 shadow-lg">
                             <div class="text-right">
-                                <span class="block text-[9px] font-mono uppercase tracking-widest text-amber-400 font-bold">Lab Score</span>
-                                <span class="text-[11px] font-bold text-emerald-400">{{ $heroKingMeta['score_label'] ?? 'Outstanding' }}</span>
+                                <span class="block text-[9px] font-mono uppercase tracking-widest text-amber-400 font-bold">Editorial score</span>
+                                <span class="text-[11px] font-bold text-emerald-400">{{ $heroKingMeta['score_label'] ?? '' }}</span>
                             </div>
-                            <span class="font-mono text-2xl font-black text-white">{{ number_format((float) ($heroKingMeta['score'] ?? 9.8), 1) }}<span class="text-xs text-slate-400">/10</span></span>
+                            <span class="font-mono text-2xl font-black text-white">{{ number_format((float) $heroKingMeta['score'], 1) }}<span class="text-xs text-slate-400">/10</span></span>
                         </div>
+                        @endif
                     </div>
 
                     {{-- Bottom Content & High-CTR CTAs --}}
@@ -141,12 +143,10 @@
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
-                                {{ $heroKingMeta['test_duration'] ?? '60-Hour Continuous Stress Test' }}
+                                {{ match ($heroKingMeta['review_method'] ?? 'specs') { 'hands_on' => 'Hands-on review', 'research' => 'Research-based review', default => 'Spec-based review' } }}
                             </span>
                             <span>•</span>
-                            <span>Tester: {{ $heroKingPost->author->name ?? 'Lead Engineer' }}</span>
-                            <span>•</span>
-                            <span>{{ number_format($heroKingPost->views_count) }} views</span>
+                            <span>By {{ $heroKingPost->bylineName() }}</span>
                         </div>
 
                         <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-[1.15] mb-3 group-hover:text-amber-300 transition-colors">
@@ -160,39 +160,43 @@
                         </p>
 
                         {{-- Mini Specs Strip --}}
+                        @if(! $heroKingIsGeneric)
                         <div class="grid grid-cols-3 gap-2.5 sm:gap-4 p-3.5 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 mb-6">
                             <div>
-                                <span class="block text-[10px] font-mono uppercase text-slate-400">Build Standard</span>
-                                <span class="text-xs sm:text-sm font-bold text-white">{{ $heroKingMeta['build_standard'] ?? 'CNC Alloy & MIL-STD' }}</span>
+                                <span class="block text-[10px] font-mono uppercase text-slate-400">Key spec</span>
+                                <span class="text-xs sm:text-sm font-bold text-white">{{ $heroKingMeta['build_standard'] }}</span>
                             </div>
                             <div class="border-x border-white/10 px-2.5 sm:px-4">
-                                <span class="block text-[10px] font-mono uppercase text-slate-400">Lowest Street Price</span>
-                                <span class="text-xs sm:text-sm font-mono font-bold text-emerald-400">{{ ($heroKingMeta['price'] ?? '$279') . ' (' . ($heroKingMeta['discount_badge'] ?? '-28%') . ')' }}</span>
+                                <span class="block text-[10px] font-mono uppercase text-slate-400">Price when reviewed</span>
+                                <span class="text-xs sm:text-sm font-mono font-bold text-emerald-400">{{ $heroKingMeta['price'] }}</span>
                             </div>
                             <div>
-                                <span class="block text-[10px] font-mono uppercase text-slate-400">Lab Award</span>
-                                <span class="text-xs sm:text-sm font-bold text-amber-400">{{ $heroKingMeta['award'] ?? '#1 Pick of 2026' }}</span>
+                                <span class="block text-[10px] font-mono uppercase text-slate-400">Our pick for</span>
+                                <span class="text-xs sm:text-sm font-bold text-amber-400">{{ $heroKingMeta['award'] }}</span>
                             </div>
                         </div>
+                        @endif
 
                         {{-- Dual Action Buttons --}}
                         <div class="flex flex-wrap items-center gap-3">
                             <a href="{{ route('posts.show', $heroKingPost->slug) }}"
                                class="px-5 sm:px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg inline-flex items-center gap-2">
-                                <span>Read Full Lab Review</span>
+                                <span>Read the full review</span>
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                 </svg>
                             </a>
 
-                            <a href="{{ $heroKingHref }}"
-                               @if(isset($heroKingDeal) && $heroKingDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
+                            @if($heroKingDeal)
+                            <a href="{{ route('deals.go', $heroKingDeal) }}"
+                               target="_blank" rel="noopener noreferrer nofollow"
                                class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition shadow-md inline-flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                                 </svg>
-                                <span>{{ $heroKingMeta['primary_cta'] ?? 'Compare & Buy Now' }}</span>
+                                <span>{{ $heroKingIsGeneric ? ($heroKingDeal->button_text ?: 'Check current price') : $heroKingMeta['primary_cta'] }}</span>
                             </a>
+                            @endif
                         </div>
                     </div>
                 </article>
@@ -201,17 +205,18 @@
             {{-- RIGHT: 3 BENTO UNBOXING & QUICK REVIEW CARDS (5 COLUMNS) --}}
             <div class="lg:col-span-5 flex flex-col justify-between gap-4">
                 @php
-                    $bentoBadges = [
-                        ['tag' => 'UNBOXING & FIRST LOOK', 'score' => '9.5', 'price' => '$189', 'pill' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-                        ['tag' => 'HEAD-TO-HEAD TEST', 'score' => '9.4', 'price' => '$329', 'pill' => 'bg-amber-50 text-amber-800 border-amber-200'],
-                        ['tag' => 'BEST SELLER 2026', 'score' => '9.6', 'price' => '$129', 'pill' => 'bg-sky-50 text-sky-700 border-sky-200'],
+                    $bentoTypeLabels = ['review' => 'Review', 'news' => 'News', 'tutorial' => 'Buying guide'];
+                    $bentoPills = [
+                        'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        'bg-amber-50 text-amber-800 border-amber-200',
+                        'bg-sky-50 text-sky-700 border-sky-200',
                     ];
                 @endphp
 
                 @foreach($heroBentoPosts as $idx => $bentoPost)
                     @php
-                        $meta = $bentoBadges[$idx % count($bentoBadges)];
                         $bentoMeta = $bentoPost->labMetadata();
+                        $bentoIsGeneric = (bool) ($bentoMeta['is_generic'] ?? false);
                     @endphp
                     <article class="bento-tilt-card group relative bg-slate-50/90 hover:bg-white rounded-2xl border border-slate-200/90 hover:border-slate-300 p-4 sm:p-5 shadow-2xs hover:shadow-xl transition-all duration-500 ease-out flex items-center gap-4 flex-1">
                         {{-- Square Product Image --}}
@@ -229,23 +234,25 @@
                                      class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-slate-900 to-slate-800 flex flex-col items-center justify-center p-2 text-center group-hover:scale-110 transition-transform duration-500 ease-out">
-                                    <span class="text-[9px] font-mono font-bold tracking-widest uppercase text-amber-400">LAB GEAR</span>
+                                    <span class="text-[9px] font-mono font-bold tracking-widest uppercase text-amber-400">REVIEW</span>
                                     <span class="text-[10px] font-semibold text-white/90 mt-1 line-clamp-1">{{ $bentoPost->category->name ?? 'Review' }}</span>
                                 </div>
                             @endif
 
-                            {{-- Corner Rating Pill --}}
-                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/90 text-amber-400 font-mono text-[11px] font-extrabold shadow-xs">
-                                ★ {{ number_format((float) $bentoMeta['score'], 1) }}
-                            </span>
+                            {{-- Editorial score --}}
+                            @if(! $bentoIsGeneric)
+                                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/90 text-amber-400 font-mono text-[11px] font-extrabold shadow-xs">
+                                    ★ {{ number_format((float) $bentoMeta['score'], 1) }}
+                                </span>
+                            @endif
                         </a>
 
                         {{-- Card Details --}}
                         <div class="min-w-0 flex-1 flex flex-col justify-between h-full">
                             <div>
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border {{ $meta['pill'] }}">
-                                        {{ $meta['tag'] }}
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border {{ $bentoPills[$loop->index % count($bentoPills)] }}">
+                                        {{ $bentoTypeLabels[$bentoPost->type] ?? 'Review' }}
                                     </span>
                                     @if($bentoPost->category)
                                         <span class="text-[11px] font-semibold text-slate-400 truncate">• {{ $bentoPost->category->name }}</span>
@@ -261,12 +268,12 @@
 
                             <div class="pt-2.5 mt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
                                 <div>
-                                    <span class="text-[10px] font-mono text-slate-400 block">Street Price</span>
-                                    <span class="text-xs font-mono font-extrabold text-slate-900">{{ $bentoMeta['price'] }}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 block">{{ $bentoIsGeneric ? 'Article' : 'Price when reviewed' }}</span>
+                                    <span class="text-xs font-mono font-extrabold text-slate-900">{{ $bentoIsGeneric ? $bentoPost->published_at?->format('M d, Y') : $bentoMeta['price'] }}</span>
                                 </div>
                                 <a href="{{ route('posts.show', $bentoPost->slug) }}"
                                    class="inline-flex items-center gap-1 text-xs font-bold text-slate-900 group-hover:text-emerald-600 transition whitespace-nowrap">
-                                    <span>Full Verdict</span>
+                                    <span>Read more</span>
                                     <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                                     </svg>
@@ -290,13 +297,13 @@
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/80 border border-amber-300/70 text-amber-900 text-xs font-mono font-bold uppercase tracking-wider mb-2.5">
-                <span>Head-to-Head Lab Matrix</span>
+                <span>Spec comparison</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Interactive Top 3 Product Comparison & Lab Rankings
+                Three popular models, side by side
             </h2>
             <p class="text-sm sm:text-base text-slate-500 mt-1">
-                Side-by-side technical telemetry of the top 3 winners in each hardware category.
+                These are manufacturer specifications. We did not measure them ourselves.
             </p>
         </div>
 
@@ -306,19 +313,19 @@
                     @click="activeSegment = 'anc_headphones'"
                     :class="activeSegment === 'anc_headphones' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'"
                     class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
-                🎧 ANC Headphones
+                ANC Headphones
             </button>
             <button type="button"
                     @click="activeSegment = 'mech_keyboards'"
                     :class="activeSegment === 'mech_keyboards' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'"
                     class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
-                ⌨️ Mechanical Keyboards
+                Mechanical Keyboards
             </button>
             <button type="button"
                     @click="activeSegment = 'robot_vacuums'"
                     :class="activeSegment === 'robot_vacuums' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'"
                     class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
-                🤖 Robot Vacuums
+                Robot Vacuums
             </button>
         </div>
     </div>
@@ -330,66 +337,39 @@
             <table x-show="activeSegment === 'anc_headphones'" class="w-full text-left border-collapse min-w-[720px]">
                 <thead>
                     <tr class="bg-slate-900 text-white text-xs font-mono uppercase tracking-wider">
-                        <th class="py-4 px-6 w-1/4">Benchmark Metric</th>
+                        <th class="py-4 px-6 w-1/4">Spec</th>
                         <th class="py-4 px-6 w-1/4 bg-amber-500/15 border-x border-slate-800">
-                            <span class="inline-block px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] mb-1">🏆 #1 OVERALL WINNER</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] mb-1">Light, 8 microphones</span>
                             <div class="text-sm font-sans font-extrabold text-white">Sony WH-1000XM5</div>
                         </th>
                         <th class="py-4 px-6 w-1/4 border-r border-slate-800">
-                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] mb-1">💎 BEST NOISE ISOLATION</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] mb-1">CustomTune noise cancelling</span>
                             <div class="text-sm font-sans font-extrabold text-white">Bose QuietComfort Ultra</div>
                         </th>
                         <th class="py-4 px-6 w-1/4">
-                            <span class="inline-block px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-extrabold text-[10px] mb-1">⚡ 60H BATTERY KING</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-extrabold text-[10px] mb-1">Longest rated battery</span>
                             <div class="text-sm font-sans font-extrabold text-white">Sennheiser Momentum 4</div>
                         </th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200/80 text-sm">
+                    <tr>
+                        <td class="py-3.5 px-6 font-semibold text-slate-700">Noise cancelling</td>
+                        <td class="py-3.5 px-6 bg-amber-50/20 border-x border-slate-200/80 font-semibold text-emerald-700">8 microphones, automatic</td>
+                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-semibold text-emerald-700">CustomTune calibration</td>
+                        <td class="py-3.5 px-6 text-slate-600">Adaptive ANC</td>
+                    </tr>
                     <tr class="bg-slate-50/70">
-                        <td class="py-4 px-6 font-bold text-slate-900">VerdictTC Score</td>
-                        <td class="py-4 px-6 bg-amber-50/40 border-x border-slate-200/80 font-mono font-black text-lg text-amber-600">9.8 / 10</td>
-                        <td class="py-4 px-6 border-r border-slate-200/80 font-mono font-black text-lg text-slate-900">9.6 / 10</td>
-                        <td class="py-4 px-6 font-mono font-black text-lg text-slate-900">9.4 / 10</td>
+                        <td class="py-3.5 px-6 font-semibold text-slate-700">Rated battery life (ANC on)</td>
+                        <td class="py-3.5 px-6 bg-amber-50/40 border-x border-slate-200/80 font-mono font-semibold text-slate-800">30 hours</td>
+                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-mono text-slate-600">24 hours</td>
+                        <td class="py-3.5 px-6 font-mono font-bold text-emerald-700">60 hours</td>
                     </tr>
                     <tr>
-                        <td class="py-3.5 px-6 font-semibold text-slate-700">Active Noise Cancellation (ANC)</td>
-                        <td class="py-3.5 px-6 bg-amber-50/20 border-x border-slate-200/80 font-semibold text-emerald-700">-39.5 dB (8-Mic Auto NC)</td>
-                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-semibold text-emerald-700">-41.2 dB (CustomTune)</td>
-                        <td class="py-3.5 px-6 text-slate-600">-34.0 dB (Adaptive ANC)</td>
-                    </tr>
-                    <tr class="bg-slate-50/70">
-                        <td class="py-3.5 px-6 font-semibold text-slate-700">Measured Battery Life (ANC On)</td>
-                        <td class="py-3.5 px-6 bg-amber-50/40 border-x border-slate-200/80 font-mono font-semibold text-slate-800">31 hrs 40 mins</td>
-                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-mono text-slate-600">24 hrs 15 mins</td>
-                        <td class="py-3.5 px-6 font-mono font-bold text-emerald-700">58 hrs 20 mins</td>
-                    </tr>
-                    <tr>
-                        <td class="py-3.5 px-6 font-semibold text-slate-700">Weight & Clamping Comfort</td>
-                        <td class="py-3.5 px-6 bg-amber-50/20 border-x border-slate-200/80 text-slate-800">250g (Soft Fit Leather)</td>
-                        <td class="py-3.5 px-6 border-r border-slate-200/80 text-slate-800">254g (Plush Deep Earcups)</td>
-                        <td class="py-3.5 px-6 text-slate-600">293g (Padded Headband)</td>
-                    </tr>
-                    <tr class="bg-slate-50/70">
-                        <td class="py-4 px-6 font-bold text-slate-900">Best Verified Price</td>
-                        <td class="py-4 px-6 bg-amber-50/40 border-x border-slate-200/80">
-                            <span class="font-mono font-extrabold text-emerald-700 block">$298.00</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-                                Check Amazon Price →
-                            </a>
-                        </td>
-                        <td class="py-4 px-6 border-r border-slate-200/80">
-                            <span class="font-mono font-extrabold text-slate-900 block">$349.00</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                Check Best Buy →
-                            </a>
-                        </td>
-                        <td class="py-4 px-6">
-                            <span class="font-mono font-extrabold text-slate-900 block">$269.95</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                Check B&H Photo →
-                            </a>
-                        </td>
+                        <td class="py-3.5 px-6 font-semibold text-slate-700">Weight</td>
+                        <td class="py-3.5 px-6 bg-amber-50/20 border-x border-slate-200/80 text-slate-800">250 g</td>
+                        <td class="py-3.5 px-6 border-r border-slate-200/80 text-slate-800">254 g</td>
+                        <td class="py-3.5 px-6 text-slate-600">293 g</td>
                     </tr>
                 </tbody>
             </table>
@@ -398,60 +378,33 @@
             <table x-show="activeSegment === 'mech_keyboards'" x-cloak class="w-full text-left border-collapse min-w-[720px]">
                 <thead>
                     <tr class="bg-slate-900 text-white text-xs font-mono uppercase tracking-wider">
-                        <th class="py-4 px-6 w-1/4">Benchmark Metric</th>
+                        <th class="py-4 px-6 w-1/4">Spec</th>
                         <th class="py-4 px-6 w-1/4 bg-amber-500/15 border-x border-slate-800">
-                            <span class="inline-block px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] mb-1">🏆 EDITOR'S CHOICE</span>
-                            <div class="text-sm font-sans font-extrabold text-white">Keychron Q1 Max (CNC Alu)</div>
+                            <span class="inline-block px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] mb-1">QMK/VIA support</span>
+                            <div class="text-sm font-sans font-extrabold text-white">Keychron Q1 Max </div>
                         </th>
                         <th class="py-4 px-6 w-1/4 border-r border-slate-800">
-                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] mb-1">🔥 BEST VALUE PICK</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] mb-1">Largest battery</span>
                             <div class="text-sm font-sans font-extrabold text-white">Rainy75 Pro Aluminum</div>
                         </th>
                         <th class="py-4 px-6 w-1/4">
-                            <span class="inline-block px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-extrabold text-[10px] mb-1">💼 BEST LOW-PROFILE</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-extrabold text-[10px] mb-1">Low profile</span>
                             <div class="text-sm font-sans font-extrabold text-white">NuPhy Air75 V2 Wireless</div>
                         </th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200/80 text-sm">
-                    <tr class="bg-slate-50/70">
-                        <td class="py-4 px-6 font-bold text-slate-900">VerdictTC Score</td>
-                        <td class="py-4 px-6 bg-amber-50/40 border-x border-slate-200/80 font-mono font-black text-lg text-amber-600">9.7 / 10</td>
-                        <td class="py-4 px-6 border-r border-slate-200/80 font-mono font-black text-lg text-slate-900">9.6 / 10</td>
-                        <td class="py-4 px-6 font-mono font-black text-lg text-slate-900">9.4 / 10</td>
-                    </tr>
                     <tr>
-                        <td class="py-3.5 px-6 font-semibold text-slate-700">Chassis & Mounting Style</td>
-                        <td class="py-3.5 px-6 bg-amber-50/20 border-x border-slate-200/80 font-semibold text-slate-900">6063 CNC Aluminum, Double-Gasket</td>
-                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-semibold text-slate-900">Anodized Alu + Mirror Weight</td>
-                        <td class="py-3.5 px-6 text-slate-600">Ultra-slim 13.5mm Alu Top Frame</td>
+                        <td class="py-3.5 px-6 font-semibold text-slate-700">Case</td>
+                        <td class="py-3.5 px-6 bg-amber-50/20 border-x border-slate-200/80 font-semibold text-slate-900">CNC 6063 aluminum, double gasket</td>
+                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-semibold text-slate-900">Anodized aluminum</td>
+                        <td class="py-3.5 px-6 text-slate-600">Slim case, aluminum top frame</td>
                     </tr>
                     <tr class="bg-slate-50/70">
-                        <td class="py-3.5 px-6 font-semibold text-slate-700">Wireless Latency & Firmware</td>
-                        <td class="py-3.5 px-6 bg-amber-50/40 border-x border-slate-200/80 font-mono text-emerald-700 font-bold">2.4GHz (1000Hz) / BT 5.1 / QMK</td>
-                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-mono text-slate-700">Tri-Mode Wireless, 7000mAh</td>
-                        <td class="py-3.5 px-6 font-mono text-slate-700">2.4GHz 1000Hz / VIA Web Config</td>
-                    </tr>
-                    <tr class="bg-slate-50/70">
-                        <td class="py-4 px-6 font-bold text-slate-900">Best Verified Price</td>
-                        <td class="py-4 px-6 bg-amber-50/40 border-x border-slate-200/80">
-                            <span class="font-mono font-extrabold text-emerald-700 block">$189.00</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-                                Claim Promo Code →
-                            </a>
-                        </td>
-                        <td class="py-4 px-6 border-r border-slate-200/80">
-                            <span class="font-mono font-extrabold text-slate-900 block">$109.00</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                Check Amazon →
-                            </a>
-                        </td>
-                        <td class="py-4 px-6">
-                            <span class="font-mono font-extrabold text-slate-900 block">$119.95</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                Check Official Store →
-                            </a>
-                        </td>
+                        <td class="py-3.5 px-6 font-semibold text-slate-700">Wireless and firmware</td>
+                        <td class="py-3.5 px-6 bg-amber-50/40 border-x border-slate-200/80 font-mono text-emerald-700 font-bold">2.4 GHz (1000 Hz), Bluetooth 5.1, QMK/VIA</td>
+                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-mono text-slate-700">2.4 GHz, Bluetooth, USB-C; 7,000 mAh</td>
+                        <td class="py-3.5 px-6 font-mono text-slate-700">2.4 GHz (1000 Hz), Bluetooth, QMK/VIA</td>
                     </tr>
                 </tbody>
             </table>
@@ -460,54 +413,27 @@
             <table x-show="activeSegment === 'robot_vacuums'" x-cloak class="w-full text-left border-collapse min-w-[720px]">
                 <thead>
                     <tr class="bg-slate-900 text-white text-xs font-mono uppercase tracking-wider">
-                        <th class="py-4 px-6 w-1/4">Benchmark Metric</th>
+                        <th class="py-4 px-6 w-1/4">Spec</th>
                         <th class="py-4 px-6 w-1/4 bg-amber-500/15 border-x border-slate-800">
-                            <span class="inline-block px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] mb-1">🏆 #1 HANDS-FREE FLAGSHIP</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] mb-1">Corner brush</span>
                             <div class="text-sm font-sans font-extrabold text-white">Roborock S8 MaxV Ultra</div>
                         </th>
                         <th class="py-4 px-6 w-1/4 border-r border-slate-800">
-                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] mb-1">✨ BEST EDGE MOPPING</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] mb-1">Extending mop</span>
                             <div class="text-sm font-sans font-extrabold text-white">Dreame X40 Ultra</div>
                         </th>
                         <th class="py-4 px-6 w-1/4">
-                            <span class="inline-block px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-extrabold text-[10px] mb-1">💰 BEST MID-RANGE VALUE</span>
+                            <span class="inline-block px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-extrabold text-[10px] mb-1">Lower price</span>
                             <div class="text-sm font-sans font-extrabold text-white">Roborock Qrevo Pro</div>
                         </th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200/80 text-sm">
-                    <tr class="bg-slate-50/70">
-                        <td class="py-4 px-6 font-bold text-slate-900">VerdictTC Score</td>
-                        <td class="py-4 px-6 bg-amber-50/40 border-x border-slate-200/80 font-mono font-black text-lg text-amber-600">9.8 / 10</td>
-                        <td class="py-4 px-6 border-r border-slate-200/80 font-mono font-black text-lg text-slate-900">9.7 / 10</td>
-                        <td class="py-4 px-6 font-mono font-black text-lg text-slate-900">9.3 / 10</td>
-                    </tr>
                     <tr>
-                        <td class="py-3.5 px-6 font-semibold text-slate-700">Suction Power & Hot Water Mop Wash</td>
-                        <td class="py-3.5 px-6 bg-amber-50/20 border-x border-slate-200/80 font-semibold text-emerald-700">10,000 Pa • 140°F Hot Wash</td>
-                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-semibold text-emerald-700">12,000 Pa • 158°F Hot Wash</td>
-                        <td class="py-3.5 px-6 text-slate-600">7,000 Pa • Warm Wash & Auto Dry</td>
-                    </tr>
-                    <tr class="bg-slate-50/70">
-                        <td class="py-4 px-6 font-bold text-slate-900">Best Verified Price</td>
-                        <td class="py-4 px-6 bg-amber-50/40 border-x border-slate-200/80">
-                            <span class="font-mono font-extrabold text-emerald-700 block">$1,099.99</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-                                View Amazon Deal →
-                            </a>
-                        </td>
-                        <td class="py-4 px-6 border-r border-slate-200/80">
-                            <span class="font-mono font-extrabold text-slate-900 block">$999.99</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                View Best Buy →
-                            </a>
-                        </td>
-                        <td class="py-4 px-6">
-                            <span class="font-mono font-extrabold text-slate-900 block">$659.99</span>
-                            <a href="{{ route('deals.index') }}" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                View Deal →
-                            </a>
-                        </td>
+                        <td class="py-3.5 px-6 font-semibold text-slate-700">Rated suction and mop wash</td>
+                        <td class="py-3.5 px-6 bg-amber-50/20 border-x border-slate-200/80 font-semibold text-emerald-700">10,000 Pa, 140°F wash</td>
+                        <td class="py-3.5 px-6 border-r border-slate-200/80 font-semibold text-emerald-700">12,000 Pa, 158°F wash</td>
+                        <td class="py-3.5 px-6 text-slate-600">7,000 Pa, warm wash and auto dry</td>
                     </tr>
                 </tbody>
             </table>
@@ -525,13 +451,13 @@
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold uppercase tracking-wider mb-2.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                    <span>Verified Retail Discounts</span>
+                    <span>Partner offers</span>
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                    Today's Best Hardware Deals & Promo Codes
+                    Current Deals & Promo Codes
                 </h2>
                 <p class="text-sm sm:text-base text-slate-500 mt-1">
-                    Hand-verified price drops checked against 90-day historical pricing to filter out fake markups.
+                    These are affiliate offers. Prices and codes can change, so check the store before you pay.
                 </p>
             </div>
 
@@ -577,7 +503,7 @@
 
             <a href="{{ route('posts.index', ['type' => 'review']) }}"
                class="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1">
-                <span>Lab Reviews Only</span>
+                <span>Reviews only</span>
                 <span>→</span>
             </a>
         </div>
@@ -586,7 +512,7 @@
     {{-- Section Heading --}}
     <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
         <div>
-            <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 block mb-1">Fresh from the Testing Lab</span>
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 block mb-1">New on VerdictTC</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 Latest Product Reviews & Buying Guides
             </h2>
@@ -594,7 +520,7 @@
 
         <a href="{{ route('posts.index') }}"
            class="text-xs sm:text-sm font-extrabold text-slate-700 hover:text-amber-600 inline-flex items-center gap-1.5 transition">
-            <span>View Full Archive ({{ $latestPosts->count() }}+ Reviews)</span>
+            <span>View all articles</span>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
@@ -616,7 +542,7 @@
     <div class="mt-12 text-center">
         <a href="{{ route('posts.index') }}"
            class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-white hover:bg-slate-900 text-slate-900 hover:text-white border border-slate-300 hover:border-slate-900 text-sm font-extrabold transition shadow-xs">
-            <span>Explore Full Product Review Archive</span>
+            <span>Browse all articles</span>
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
             </svg>
@@ -633,31 +559,21 @@
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7 space-y-3">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold uppercase tracking-wider">
-                    <span>Weekly Lab Briefing & Price Drops</span>
+                    <span>Newsletter</span>
                 </div>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
-                    Get Verified Price Drops & Lab-Tested Picks in Your Inbox
+                    Get New Reviews and Deals by Email
                 </h2>
                 <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
-                    Join 25,000+ smart shoppers receiving our weekly roundup of newly benchmarked hardware, long-term durability reports, and verified 30%+ retail discounts.
+                    We send new reviews, buying guides, and current partner offers.
                 </p>
-                <div class="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-400">
-                    <span class="inline-flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        100% Independent Lab Ratings
-                    </span>
-                    <span class="inline-flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        Verified Price Drops Only (25%+ Off)
-                    </span>
-                </div>
             </div>
 
             <div class="lg:col-span-5">
                 <form action="{{ route('newsletter.subscribe') }}" method="POST" class="bg-white/5 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3">
                     @csrf
                     <div>
-                        <label for="home-newsletter-email" class="block text-xs font-bold text-slate-200 mb-1.5">Email Address for Deal Alerts:</label>
+                        <label for="home-newsletter-email" class="block text-xs font-bold text-slate-200 mb-1.5">Email address</label>
                         <input type="email"
                                id="home-newsletter-email"
                                name="email"
@@ -670,7 +586,7 @@
                         Subscribe Free →
                     </button>
                     <p class="text-[11px] text-slate-400 text-center">
-                        Zero spam. Unsubscribe anytime. Read our <a href="{{ route('pages.show', 'privacy-policy') }}" class="text-slate-300 underline hover:text-white">Privacy Policy</a>.
+                        Unsubscribe at any time. Read our <a href="{{ route('pages.show', 'privacy-policy') }}" class="text-slate-300 underline hover:text-white">Privacy Policy</a>.
                     </p>
                 </form>
             </div>

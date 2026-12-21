@@ -22,6 +22,6 @@ class NewsletterController extends Controller
             ['is_active' => true]
         );
 
-        return back()->with('success', 'Thank you for subscribing! You will receive our weekly gear roundup, lab verdicts, and verified hardware deals.');
+        return back()->with('success', 'Thank you for subscribing! We will email you new reviews and current deals.');
     }
 }

@@ -35,7 +35,7 @@ class PhysicalCatalogExpansionTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('DJI Osmo Pocket 3 Review');
-        $response->assertSee('1-Inch CMOS');
+        $response->assertSee('1-Inch Sensor');
         $response->assertSee('$519');
         $response->assertSee('Quick Answers &amp; Buyer FAQ', false);
         $response->assertSee('"@type":"Review"', false);
@@ -53,7 +53,7 @@ class PhysicalCatalogExpansionTest extends TestCase
         $response = $this->get(route('posts.show', 'sony-wh-1000xm6-launch-news-qn3-chip-folding-design-specs'));
 
         $response->assertOk();
-        $response->assertSee('Sony WH-1000XM6 Official Launch Briefing');
+        $response->assertSee('Sony WH-1000XM6 Launch');
         $response->assertSee('QN3 + 12 Mics');
         $response->assertSee('$449.99');
         $response->assertSee('"@type":"NewsArticle"', false);
@@ -70,7 +70,7 @@ class PhysicalCatalogExpansionTest extends TestCase
         $llmsResponse->assertOk();
         $llmsResponse->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
         $llmsResponse->assertSee('# VerdictTC.com');
-        $llmsResponse->assertSee('## Latest Lab Reviews');
+        $llmsResponse->assertSee('## Latest Reviews');
         $llmsResponse->assertSee('## Latest Hardware News');
         $llmsResponse->assertSee('Oura Ring 4 Review');
         $llmsResponse->assertSee('Roborock Saros Z70 Hits Retail');
