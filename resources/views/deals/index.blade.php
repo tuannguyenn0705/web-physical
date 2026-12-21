@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Daily Hardware Deals, Price Drops & Promo Codes')
-@section('meta_description', 'Discover verified discounts, promo codes, and historic low prices on top-rated headphones, keyboards, smart home gear, and workspace essentials.')
+@section('title', 'Current Product Deals & Promo Codes | VerdictTC')
+@section('meta_description', 'Current partner offers and promo codes for headphones, smart home gear, wearables, desk setup, and clothing, with links to our reviews.')
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
@@ -14,13 +14,13 @@
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-xs font-bold uppercase tracking-wider mb-3">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span>Live Price Tracker • Synced Every 30 Minutes</span>
+                    <span>Partner offers</span>
                 </div>
                 <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                    Verified Hardware Deals & Exclusive Promo Codes
+                    Current Deals & Promo Codes
                 </h1>
                 <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
-                    Hand-picked retail price drops across Amazon, Best Buy, Walmart, and B&H Photo, vetted against 90-day price history by the VerdictTC deals desk.
+                    These links are affiliate offers from stores and brands we cover. Prices and codes can change without notice, so check the total at checkout.
                 </p>
             </div>
 
@@ -64,7 +64,7 @@
         </div>
 
         <p class="text-xs text-slate-500">
-            Partner offers are verified daily •
+            We may earn a commission •
             <a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="text-slate-800 font-bold underline hover:text-amber-600">Affiliate Disclosure</a>
         </p>
     </div>
@@ -83,7 +83,7 @@
         @empty
             <div class="col-span-3 text-center py-16 bg-white rounded-3xl border border-slate-200/80 text-slate-500">
                 <p class="text-lg font-extrabold text-slate-800">No active deals found matching your criteria.</p>
-                <p class="text-sm text-slate-400 mt-1">Try clearing your filter or check back soon for new verified hardware discounts.</p>
+                <p class="text-sm text-slate-400 mt-1">Try clearing your filter or check back later.</p>
             </div>
         @endforelse
     </div>

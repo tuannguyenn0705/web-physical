@@ -1,6 +1,6 @@
 @php
     try {
-        $footerCategories = \App\Models\Category::active()->root()->orderBy('order')->take(6)->get();
+        $footerCategories = \App\Models\Category::active()->root()->orderBy('order')->get();
     } catch (\Throwable) {
         $footerCategories = collect();
     }
@@ -18,8 +18,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-white">100% Unbiased Reviews</h4>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">We buy our own retail units and never accept paid placements or sponsored ratings.</p>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-white">Method on every review</h4>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Each review says whether we used the product or worked from specs, policies, and owner feedback.</p>
                     </div>
                 </div>
 
@@ -30,8 +30,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-white">Multi-Retailer Price Tracking</h4>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Real-time lowest price comparisons across Amazon, Best Buy, Walmart, and B&H Photo.</p>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-white">Dated prices</h4>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Prices are the ones we saw when we wrote the review. Check the store for today’s price.</p>
                     </div>
                 </div>
 
@@ -42,8 +42,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-white">Rigorous Lab Benchmarks</h4>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Every product undergoes 40+ hours of stress testing, thermal imaging, and durability checks.</p>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-white">Pros and cons</h4>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Reviews list who should skip a product as well as who should buy it.</p>
                     </div>
                 </div>
 
@@ -54,8 +54,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-white">Verified Promo Codes</h4>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Direct brand partnerships to bring our readers verified coupons saving up to 40% off MSRP.</p>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-white">Partner offers</h4>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Some links are affiliate links. We mark them and may earn a commission if you buy.</p>
                     </div>
                 </div>
             </div>
@@ -80,25 +80,25 @@
                             VERDICT<span class="text-amber-500 font-black">TC</span><span class="text-slate-400 font-bold text-xs sm:text-sm">.com</span>
                         </span>
                         <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                            Physical Product Review Hub
+                            Product reviews
                         </span>
                     </div>
                 </a>
 
                 <p class="text-sm text-slate-400 leading-relaxed max-w-sm">
-                    The independent publication for hands-on consumer hardware reviews, smart home benchmarks, ergonomic workspace gear, and verified retail deals.
+                    Reviews and buying guides for headphones, home appliances, desk gear, wearables, and clothing.
                 </p>
 
                 <div class="pt-3 space-y-2 border-t border-slate-800/80 text-xs text-slate-400 max-w-sm">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                        <span>Testing Labs: 1200 17th St NW, Suite 500, Washington, D.C. 20036</span>
+                        <span>1200 17th St NW, Suite 500, Washington, D.C. 20036</span>
                     </div>
                     <div class="flex items-center gap-2.5">
                         <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                         </svg>
-                        <span>Press & Review Submissions: <a href="mailto:editorial@verdicttc.com" class="text-white hover:text-amber-400 transition font-medium">editorial@verdicttc.com</a></span>
+                        <span>Contact: <a href="mailto:editorial@verdicttc.com" class="text-white hover:text-amber-400 transition font-medium">editorial@verdicttc.com</a></span>
                     </div>
                 </div>
             </div>
@@ -108,13 +108,12 @@
                 <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-white mb-4">Editorial</h4>
                 <ul class="space-y-2.5 text-sm text-slate-400">
                     <li><a href="{{ route('home') }}" class="hover:text-amber-400 transition">Home</a></li>
-                    <li><a href="{{ route('posts.index', ['type' => 'review']) }}" class="hover:text-amber-400 transition">In-Depth Reviews</a></li>
+                    <li><a href="{{ route('posts.index', ['type' => 'review']) }}" class="hover:text-amber-400 transition">Product Reviews</a></li>
                     <li><a href="{{ route('posts.index', ['type' => 'tutorial']) }}" class="hover:text-amber-400 transition">Buying Guides</a></li>
-                    <li><a href="{{ route('posts.index', ['type' => 'news']) }}" class="hover:text-amber-400 transition">Unboxing & News</a></li>
+                    <li><a href="{{ route('posts.index', ['type' => 'news']) }}" class="hover:text-amber-400 transition">Hardware News</a></li>
                     <li>
                         <a href="{{ route('deals.index') }}" class="hover:text-emerald-400 transition inline-flex items-center gap-1.5 font-semibold text-white">
                             <span>Daily Deals</span>
-                            <span class="bg-emerald-600 text-white text-[10px] font-mono font-bold px-1.5 py-0.5 rounded leading-none">HOT</span>
                         </a>
                     </li>
                 </ul>
@@ -143,11 +142,11 @@
             <div class="lg:col-span-3">
                 <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-white mb-4">Trust & Policies</h4>
                 <ul class="space-y-2.5 text-sm text-slate-400">
-                    <li><a href="{{ route('pages.show', 'about-us') }}" class="hover:text-amber-400 transition">About Us & How We Test</a></li>
-                    <li><a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="hover:text-amber-400 transition">FTC Affiliate Disclosure</a></li>
+                    <li><a href="{{ route('pages.show', 'about-us') }}" class="hover:text-amber-400 transition">About Us & How We Review</a></li>
+                    <li><a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="hover:text-amber-400 transition">Affiliate Disclosure</a></li>
                     <li><a href="{{ route('pages.show', 'privacy-policy') }}" class="hover:text-amber-400 transition">Privacy Policy</a></li>
                     <li><a href="{{ route('pages.show', 'terms-of-service') }}" class="hover:text-amber-400 transition">Terms of Service</a></li>
-                    <li><a href="{{ route('pages.show', 'contact') }}" class="hover:text-amber-400 transition">Contact & Partnerships</a></li>
+                    <li><a href="{{ route('pages.show', 'contact') }}" class="hover:text-amber-400 transition">Contact</a></li>
                     <li><a href="{{ route('sitemap') }}" class="hover:text-amber-400 transition">XML Sitemap</a></li>
                 </ul>
             </div>
@@ -156,8 +155,8 @@
         {{-- 3. FTC AFFILIATE DISCLOSURE & COPYRIGHT --}}
         <div class="pt-8 flex flex-col gap-4 text-xs text-slate-500 leading-relaxed">
             <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800/80 text-slate-400">
-                <strong class="text-amber-400 font-semibold">FTC Affiliate Disclosure:</strong>
-                VERDICTTC.com is reader-supported. When you buy physical products through retail links on our site (such as Amazon, Best Buy, Walmart, or B&H), we may earn an affiliate commission at <strong>no additional cost to you</strong>. Our laboratory test scores and editorial picks are 100% independent.
+                <strong class="text-amber-400 font-semibold">Affiliate disclosure:</strong>
+                When you buy through links on our site, we may earn a commission at no extra cost to you.
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-slate-500">

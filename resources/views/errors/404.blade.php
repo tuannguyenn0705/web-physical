@@ -7,5 +7,5 @@
 @section('headline', 'Page Not Found')
 
 @section('message')
-The link you followed may be broken, moved, or no longer exists on VerdictTC.com. Please check the URL or return to our homepage for our latest gear tests.
+The link you followed may be broken, or the page may have moved. Check the URL, or go back to the homepage for our latest reviews.
 @endsection

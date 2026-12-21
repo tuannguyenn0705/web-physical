@@ -1,8 +1,11 @@
 @extends('layouts.app')
 
-@section('title', $post->title . match($post->type) { 'news' => ' — Hardware News & Specs | VerdictTC', 'tutorial' => ' — Buying Guide | VerdictTC', default => ' | VerdictTC Reviews' })
+@section('title', $post->title . ' | VerdictTC')
 @section('meta_description', $post->excerpt ?? Str::limit(strip_tags($post->content), 160))
 @section('og_type', 'article')
+@if($post->featured_image)
+    @section('has_social_image', '1')
+@endif
 
 @section('content')
 @php
@@ -10,8 +13,8 @@
     $readingMinutes = max(2, (int) ceil($wordCount / 200));
 
     $labMeta = $post->labMetadata();
-    $editorScore = $labMeta['score'];
-    $bestPrice = $labMeta['price'];
+    $editorScore = $labMeta['score'] ?? null;
+    $bestPrice = $labMeta['price'] ?? null;
     $isBrandDirect = (bool) ($labMeta['is_brand_direct'] ?? false);
     $isHumeHealthPost = str_contains(strtolower((string) $post->slug), 'humehealth');
     $faqItems = $labMeta['faqs'] ?? [];
@@ -20,24 +23,24 @@
     $priceCurrency = $labMeta['currency'] ?? 'USD';
     $isGenericMeta = (bool) ($labMeta['is_generic'] ?? false);
     $reviewMethod = $labMeta['review_method'] ?? 'specs';
-    $scoreLabel = $labMeta['score_label'] ?? "Editor's Choice";
+    $bylineName = $post->bylineName();
+    $scoreLabel = $labMeta['score_label'] ?? null;
     $verificationLabel = match ($reviewMethod) {
         'hands_on' => 'Hands-On Tested',
         'research' => 'Research-Based Review',
-        default => 'Specs & Pricing Verified',
+        default => $isGenericMeta ? 'Editorial Article' : 'Spec-Based Review',
     };
     $imageCaption = $labMeta['image_caption'] ?? ($reviewMethod === 'hands_on'
-        ? 'Retail unit photographed during our hands-on testing.'
-        : 'Representative product image.');
+        ? 'Our own unit, photographed at home.'
+        : 'Illustrative image. It may not show the exact product.');
     $specLabels = array_merge([
-        'materials' => 'Chassis & Materials',
-        'testing' => 'Testing & Research Scope',
-        'warranty' => 'Manufacturer Warranty',
-        'rating' => 'Overall Rating',
-        'specs_heading' => 'Technical Specifications & Key Facts',
+        'materials' => 'Build and materials',
+        'testing' => 'How we reviewed it',
+        'warranty' => 'Warranty',
+        'rating' => 'Editorial score',
+        'specs_heading' => 'Key facts',
     ], $labMeta['spec_labels'] ?? []);
 
-    $primaryDeal = isset($sidebarDeals) && $sidebarDeals->count() > 0 ? $sidebarDeals->first() : null;
     $primaryAffiliateUrl = $primaryDeal ? route('deals.go', $primaryDeal) : route('deals.index');
     $humePromoHref = $primaryDeal && str_contains(strtolower($primaryDeal->affiliate_url), 'humehealth')
         ? route('deals.go', $primaryDeal)
@@ -65,6 +68,10 @@
         ],
     ];
 
+    $authorSchema = $bylineName === \App\Models\Post::EDITORIAL_BYLINE
+        ? ['@type' => 'Organization', 'name' => $bylineName, 'url' => route('pages.show', 'about-us')]
+        : ['@type' => 'Person', 'name' => $bylineName];
+
     if ($post->type === 'news') {
         $primarySchema = [
             '@context' => 'https://schema.org',
@@ -81,10 +88,7 @@
                 '@type' => 'WebPage',
                 '@id' => route('posts.show', $post->slug),
             ],
-            'author' => [
-                '@type' => 'Person',
-                'name' => $post->author->name ?? 'VerdictTC Editorial',
-            ],
+            'author' => $authorSchema,
             'publisher' => $publisherSchema,
         ];
     } elseif ($post->type === 'tutorial' || $isGenericMeta) {
@@ -103,10 +107,7 @@
                 '@type' => 'WebPage',
                 '@id' => route('posts.show', $post->slug),
             ],
-            'author' => [
-                '@type' => 'Person',
-                'name' => $post->author->name ?? 'VerdictTC Editorial',
-            ],
+            'author' => $authorSchema,
             'publisher' => $publisherSchema,
         ];
     } else {
@@ -135,17 +136,14 @@
                 '@type' => 'WebPage',
                 '@id' => route('posts.show', $post->slug),
             ],
-            'author' => [
-                '@type' => 'Person',
-                'name' => $post->author->name ?? 'VerdictTC Editorial',
-            ],
+            'author' => $authorSchema,
             'publisher' => $publisherSchema,
             'itemReviewed' => [
                 '@type' => 'Product',
                 'name' => $productName,
                 'brand' => [
                     '@type' => 'Brand',
-                    'name' => $labMeta['brand'] ?? 'VerdictTC Tested',
+                    'name' => $labMeta['brand'] ?? $productName,
                 ],
                 'category' => $post->category->name ?? 'Consumer Products',
                 'image' => $seoImageUrl,
@@ -279,7 +277,7 @@
             <span class="text-slate-300">/</span>
             <a href="{{ route('posts.index', ['type' => $post->type ?: 'review']) }}" class="hover:text-slate-900 transition">
                 @switch($post->type)
-                    @case('news') Unboxing & First Look @break
+                    @case('news') Hardware News @break
                     @case('tutorial') Buying Guides @break
                     @default Product Reviews
                 @endswitch
@@ -297,7 +295,9 @@
         {{-- Top Award Badges & Rating Score Row --}}
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div class="flex flex-wrap items-center gap-2.5">
-                <x-rating-badge :score="$editorScore" :label="$scoreLabel" />
+                @if(! $isGenericMeta)
+                    <x-rating-badge :score="$editorScore" :label="$scoreLabel" />
+                @endif
 
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
                     <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
@@ -307,13 +307,10 @@
                 </span>
 
                 <span class="text-xs font-mono text-slate-400">
-                    ⏱ {{ $readingMinutes }} min read
+                    {{ $readingMinutes }} min read
                 </span>
             </div>
 
-            <div class="text-xs font-mono text-slate-500">
-                Lab Report ID: <strong class="text-slate-900">#VL-{{ str_pad((string) ($post->id ?? 1), 4, '0', STR_PAD_LEFT) }}</strong>
-            </div>
         </div>
 
         {{-- H1 Product Review Title --}}
@@ -333,16 +330,14 @@
             <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-600">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center font-mono font-extrabold text-sm shadow-xs">
-                        {{ strtoupper(substr($post->author->name ?? 'V', 0, 1)) }}
+                        {{ strtoupper(substr($bylineName, 0, 1)) }}
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
-                            <span class="font-extrabold text-slate-900">{{ $post->author->name ?? 'VerdictTC Editorial' }}</span>
-                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-bold leading-none">Senior Hardware Tester</span>
+                            <span class="font-extrabold text-slate-900">{{ $bylineName }}</span>
                         </div>
                         <div class="text-xs text-slate-400 mt-0.5">
-                            Updated: <time datetime="{{ $post->published_at?->toIso8601String() }}">{{ $post->published_at?->format('M d, Y') ?? $post->created_at->format('M d, Y') }}</time>
-                            • {{ number_format($post->views_count) }} views
+                            Published: <time datetime="{{ $post->published_at?->toIso8601String() }}">{{ $post->published_at?->format('M d, Y') ?? $post->created_at->format('M d, Y') }}</time>
                         </div>
                     </div>
                 </div>
@@ -353,21 +348,25 @@
                     <button type="button"
                             @click="$dispatch('open-hume-promo')"
                             class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition cursor-pointer">
-                        🎁 Holiday Promo (50% OFF)
+                        See the Holiday Sale
                     </button>
                 @endif
+                @if(! $isGenericMeta)
                 <a href="#specs-table-section"
                    class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
-                    Tech Specs
+                    Key facts
                 </a>
+                @endif
+                @if($primaryDeal)
                 <a href="{{ $primaryAffiliateUrl }}"
-                   @if($primaryDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
+                   target="_blank" rel="noopener noreferrer nofollow"
                    class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow-xs inline-flex items-center gap-1.5">
-                    <span>Check Price ({{ $bestPrice }})</span>
+                    <span>{{ $isGenericMeta ? 'Check current price' : 'Check price (' . $bestPrice . ')' }}</span>
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                     </svg>
                 </a>
+                @endif
             </div>
         </div>
     </header>
@@ -396,13 +395,15 @@
                              class="w-full h-full object-cover">
                         @if($reviewMethod === 'hands_on')
                             <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md text-[10px] font-mono text-white">
-                                Hands-On Photo by VerdictTC
+                                Photo by VerdictTC
                             </span>
                         @endif
                     </div>
                     <figcaption class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 text-xs text-slate-500 flex items-center justify-between gap-3">
                         <span>{{ $imageCaption }}</span>
+                        @if(! $isGenericMeta)
                         <span class="font-mono font-bold text-slate-700">Score: {{ number_format((float) $editorScore, 1) }}/10</span>
+                        @endif
                     </figcaption>
                 </figure>
             @endif
@@ -413,12 +414,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div>
-                    <strong class="text-slate-900 font-bold">Editorial Independence:</strong>
-                    Our reviews are 100% independent. When you purchase through retailer links on this page, we may earn an affiliate commission at no extra cost to you.
+                    <strong class="text-slate-900 font-bold">Affiliate disclosure:</strong>
+                    If you buy through links on this page, we may earn a commission at no extra cost to you.
                     <a href="{{ route('pages.show', 'affiliate-disclosure') }}" class="text-slate-900 underline font-semibold hover:text-amber-700">Read our full disclosure</a>.
                 </div>
             </div>
 
+            @if(! $isGenericMeta)
             {{-- SIGNATURE COMPONENT: QUICK VERDICT & PROS/CONS BOX --}}
             <x-pros-cons-box :post="$post" :deal="$primaryDeal" :score="$editorScore" />
 
@@ -431,7 +433,6 @@
                         </svg>
                         <h2 class="text-sm sm:text-base font-extrabold tracking-tight">{{ $specLabels['specs_heading'] }}</h2>
                     </div>
-                    <span class="text-[11px] font-mono text-amber-400 uppercase">Verified Specs</span>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -455,18 +456,20 @@
                             </tr>
                             <tr class="bg-white">
                                 <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">{{ $specLabels['rating'] }}</th>
-                                <td class="py-3.5 px-6 font-mono font-black text-amber-600">{{ number_format((float) $editorScore, 1) }} / 10 ({{ $scoreLabel }})</td>
+                                <td class="py-3.5 px-6 font-mono font-black text-amber-600">{{ number_format((float) $editorScore, 1) }} / 10{{ $scoreLabel ? ' (' . $scoreLabel . ')' : '' }}</td>
                             </tr>
                             <tr class="bg-slate-50/90">
-                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Best Street Price Today</th>
+                                <th class="py-3.5 px-6 font-bold text-slate-900 border-r border-slate-100">Price when reviewed</th>
                                 <td class="py-3.5 px-6">
                                     <div class="flex flex-wrap items-center gap-3">
                                         <span class="font-mono font-extrabold text-emerald-700 text-base">{{ $bestPrice }}</span>
+                                        @if($primaryDeal)
                                         <a href="{{ $primaryAffiliateUrl }}"
-                                           @if($primaryDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
+                                           target="_blank" rel="noopener noreferrer nofollow"
                                            class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-                                            Check Stock →
+                                            Check today’s price →
                                         </a>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -474,6 +477,8 @@
                     </table>
                 </div>
             </section>
+
+            @endif
 
             {{-- MOBILE TABLE OF CONTENTS (SHOWN ONLY BELOW LG BREAKPOINT) --}}
             <div id="mobile-toc-wrapper" class="lg:hidden bg-white border border-slate-200/90 rounded-2xl p-5 mb-8 shadow-2xs hidden">
@@ -501,7 +506,6 @@
                     <section id="quick-answers-faq" class="mt-10 pt-8 border-t border-slate-200/80 scroll-mt-28">
                         <div class="flex items-center justify-between gap-2 mb-4">
                             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">Quick Answers &amp; Buyer FAQ</h2>
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[10px] font-bold uppercase tracking-wider">Verified Q&amp;A</span>
                         </div>
                         <div class="space-y-3">
                             @foreach($faqItems as $faq)
@@ -548,10 +552,10 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-2 mb-1.5">
                                 <span class="bg-amber-500 text-slate-950 text-[11px] font-mono font-extrabold px-2.5 py-0.5 rounded-md">
-                                    {{ $primaryDeal->badge_text ?: 'EXCLUSIVE DEAL' }}
+                                    {{ $primaryDeal->badge_text ?: 'Partner offer' }}
                                 </span>
                                 <span class="text-xs font-mono text-emerald-400 font-semibold">
-                                    • Verified Authorized Retailer
+                                    • {{ $primaryDeal->sub_badge_text ?: 'Affiliate link' }}
                                 </span>
                             </div>
                             <h3 class="text-lg font-extrabold text-white">
@@ -583,57 +587,59 @@
         {{-- RIGHT COLUMN (4 COLS): STICKY BUY BOX, AUTO-HIGHLIGHT TOC & DEALS --}}
         <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
 
-            {{-- WIDGET 1: STICKY MULTI-RETAILER BUY BOX (HIGH CTR AFFILIATE WIDGET) --}}
+            {{-- WIDGET 1: BUY BOX --}}
             <div class="bg-white rounded-3xl border-2 border-slate-900 p-5 sm:p-6 shadow-[0_12px_30px_-8px_rgba(15,23,42,0.12)]">
                 <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200/80">
                     <div>
                         <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 block">Where to Buy</span>
-                        <h3 class="text-base font-extrabold text-slate-900">{{ $labMeta['store_label'] }}</h3>
+                        <h3 class="text-base font-extrabold text-slate-900">{{ $isGenericMeta ? ($primaryDeal?->sub_badge_text ?: 'Major retailers') : $labMeta['store_label'] }}</h3>
                     </div>
-                    <div class="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-mono text-xs font-black">
-                        ★ {{ number_format((float) $editorScore, 1) }}
-                    </div>
+                    @if(! $isGenericMeta)
+                        <div class="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-mono text-xs font-black">
+                            {{ number_format((float) $editorScore, 1) }}/10
+                        </div>
+                    @endif
                 </div>
 
-                {{-- Price Tag Box --}}
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 mb-4 flex items-center justify-between">
-                    <div>
-                        <span class="text-[11px] text-slate-500 block">Lowest Street Price Today:</span>
+                @if(! $isGenericMeta)
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 mb-4">
+                        <span class="text-[11px] text-slate-500 block">Price when reviewed</span>
                         <span class="font-mono text-xl font-black text-slate-900">{{ $bestPrice }}</span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-mono text-[11px] font-bold">
-                        In Stock
-                    </span>
-                </div>
+                @endif
 
-                {{-- Multi-Store Affiliate Buttons --}}
                 <div class="space-y-2.5">
-                    <a href="{{ $primaryAffiliateUrl }}"
-                       @if($primaryDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
-                       class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-between transition shadow-sm badge-pulse-emerald">
-                        <span class="flex items-center gap-2">
-                            <span>🛒 {{ $isBrandDirect ? $labMeta['primary_cta'] : 'View on Amazon' }}</span>
-                        </span>
-                        <span class="font-mono text-[11px] bg-black/20 px-2 py-0.5 rounded">{{ $labMeta['primary_badge'] ?? 'Best Price →' }}</span>
-                    </a>
-
-                    <a href="{{ $primaryAffiliateUrl }}"
-                       @if($primaryDeal) target="_blank" rel="noopener noreferrer nofollow" @endif
-                       class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-between transition">
-                        <span>{{ $isBrandDirect ? '🎁 ' . $labMeta['secondary_cta'] : '📦 Check Best Buy & B&H' }}</span>
-                        <span class="font-mono text-[11px] text-amber-400">{{ $labMeta['secondary_badge'] ?? 'Free Shipping →' }}</span>
-                    </a>
+                    @if($primaryDeal)
+                        <a href="{{ $primaryAffiliateUrl }}" target="_blank" rel="noopener noreferrer nofollow"
+                           class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-between transition shadow-sm badge-pulse-emerald">
+                            <span>{{ $isBrandDirect ? $labMeta['primary_cta'] : ($primaryDeal->button_text ?: 'Check current price') }}</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                        @if($isBrandDirect && ! empty($labMeta['secondary_cta']))
+                            <a href="{{ $primaryAffiliateUrl }}" target="_blank" rel="noopener noreferrer nofollow"
+                               class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-between transition">
+                                <span>{{ $labMeta['secondary_cta'] }}</span>
+                                <span aria-hidden="true" class="text-amber-400">→</span>
+                            </a>
+                        @endif
+                    @else
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            We have no partner offer for this product. Compare prices at the retailers named above before you buy.
+                        </p>
+                    @endif
 
                     <a href="{{ route('deals.index') }}"
                        class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-between transition">
-                        <span>🏷️ Browse Active Promo Codes</span>
-                        <span class="font-mono text-[11px] text-slate-500">Coupons →</span>
+                        <span>Browse current deals</span>
+                        <span aria-hidden="true" class="text-slate-500">→</span>
                     </a>
                 </div>
 
-                <p class="text-[11px] text-slate-400 mt-3.5 text-center leading-relaxed">
-                    {{ $labMeta['guarantee_note'] }}
-                </p>
+                @if(! empty($labMeta['guarantee_note']))
+                    <p class="text-[11px] text-slate-500 mt-3.5 text-center leading-relaxed">
+                        {{ $labMeta['guarantee_note'] }}
+                    </p>
+                @endif
             </div>
 
             {{-- WIDGET 2: STICKY AUTO-HIGHLIGHT TABLE OF CONTENTS --}}
@@ -641,9 +647,8 @@
                 <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-slate-100">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                        <h3 class="text-xs font-mono font-extrabold uppercase tracking-wider text-slate-900">In This Review</h3>
+                        <h3 class="text-xs font-mono font-extrabold uppercase tracking-wider text-slate-900">{{ $post->type === 'review' ? 'In this review' : 'In this article' }}</h3>
                     </div>
-                    <span class="text-[10px] font-mono text-slate-400">Auto-Scroll</span>
                 </div>
                 <ol id="sidebar-toc-list" class="space-y-1.5 text-xs sm:text-sm max-h-72 overflow-y-auto pr-1"></ol>
             </div>
@@ -653,8 +658,8 @@
                 <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
                     <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
                         <div>
-                            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 block">Flash Deals</span>
-                            <h3 class="text-base font-extrabold text-slate-900">Top Category Discounts</h3>
+                            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 block">Partner offers</span>
+                            <h3 class="text-base font-extrabold text-slate-900">Current deals</h3>
                         </div>
                         <a href="{{ route('deals.index') }}" class="text-xs font-bold text-slate-500 hover:text-slate-900 transition">
                             See all →
@@ -674,7 +679,7 @@
                                         @endif
                                     </a>
                                     <span class="bg-amber-500 text-slate-950 text-[10px] font-mono font-extrabold px-2 py-0.5 rounded-md">
-                                        {{ $deal->badge_text ?: 'HOT' }}
+                                        {{ $deal->badge_text ?: 'Offer' }}
                                     </span>
                                 </div>
 
@@ -690,7 +695,7 @@
                                             {{ $deal->coupon_code }}
                                         </span>
                                     @else
-                                        <span class="text-[10px] font-mono text-emerald-700 font-semibold">Instant Savings</span>
+                                        <span class="text-[10px] font-mono text-emerald-700 font-semibold">No code needed</span>
                                     @endif
 
                                     <a href="{{ route('deals.go', $deal) }}" target="_blank" rel="noopener noreferrer nofollow"
@@ -708,8 +713,8 @@
             @if(isset($trendingPosts) && $trendingPosts->count() > 0)
                 <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 block">Most Read</span>
-                        <h3 class="text-base font-extrabold text-slate-900">Trending Lab Reviews</h3>
+                        <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 block">Keep reading</span>
+                        <h3 class="text-base font-extrabold text-slate-900">Popular articles</h3>
                     </div>
 
                     <div class="divide-y divide-slate-100">
@@ -726,8 +731,6 @@
                                     </h4>
                                     <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-1 font-mono">
                                         <span>{{ $trending->category->name ?? 'Gear Review' }}</span>
-                                        <span>•</span>
-                                        <span>{{ number_format($trending->views_count) }} views</span>
                                     </div>
                                 </div>
                             </article>
@@ -746,13 +749,13 @@
         <section class="border-t border-slate-200/90 pt-12">
             <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
-                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 block mb-1">Compare Alternatives</span>
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 block mb-1">Keep comparing</span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        Related Articles & Competing Picks
+                        Related Articles
                     </h2>
                 </div>
                 <a href="{{ route('posts.index') }}" class="text-xs sm:text-sm font-extrabold text-slate-700 hover:text-amber-600 transition">
-                    Browse all reviews →
+                    All articles →
                 </a>
             </div>
 
@@ -766,7 +769,9 @@
 </div>
 
 {{-- SIGNATURE COMPONENT: FLOATING STICKY AFFILIATE BUY BAR --}}
-<x-affiliate-sticky-bar :post="$post" :deal="$primaryDeal" :score="$editorScore" />
+@if($primaryDeal)
+    <x-affiliate-sticky-bar :post="$post" :deal="$primaryDeal" :score="$isGenericMeta ? null : $editorScore" />
+@endif
 
 @if($isHumeHealthPost)
     <x-humehealth-promo-modal :affiliate-url="$humePromoHref" />

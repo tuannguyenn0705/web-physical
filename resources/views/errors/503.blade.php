@@ -7,5 +7,5 @@
 @section('headline', 'Scheduled System Maintenance')
 
 @section('message')
-VerdictTC.com is currently performing scheduled database optimization and hardware benchmark synchronization. We will be back online shortly.
+VerdictTC.com is down for scheduled maintenance. Please try again in a few minutes.
 @endsection

@@ -90,14 +90,14 @@ class SitemapController extends Controller
         $lines = [
             '# VerdictTC.com',
             '',
-            '> Independent consumer hardware review lab covering physical products across audio, desk ergonomics, smart home appliances, kitchen & coffee gear, everyday carry, fitness recovery tech, and fashion, apparel & accessories. Every article provides verified technical specifications, street pricing, pros/cons, and transparent methodology.',
+            '> Product reviews, news, and buying guides covering audio, desk setup, smart home appliances, kitchen and coffee gear, everyday carry, fitness and recovery tech, and fashion. Each review lists specs, the price when reviewed, pros and cons, and whether the product was used hands-on or reviewed from research.',
             '',
             '## Core Sections',
-            '- [Homepage]('.route('home').'): Featured lab reviews, hardware news briefings, and verified retail deals.',
-            '- [All Product Reviews]('.route('posts.index', ['type' => 'review']).'): Hands-on physical product reviews with specs and lab scores.',
-            '- [Hardware News & First Looks]('.route('posts.index', ['type' => 'news']).'): Major consumer hardware launches, spec breakdowns, and retail pricing alerts.',
-            '- [Buying Guides]('.route('posts.index', ['type' => 'tutorial']).'): Head-to-head hardware comparisons and category buying guides.',
-            '- [Verified Retail Deals]('.route('deals.index').'): Active partner offers and e-commerce discounts.',
+            '- [Homepage]('.route('home').'): Featured reviews, news, and current deals.',
+            '- [All Product Reviews]('.route('posts.index', ['type' => 'review']).'): Reviews with specs, prices, pros and cons, and editorial scores.',
+            '- [Hardware News]('.route('posts.index', ['type' => 'news']).'): Product launches, specs, and launch prices.',
+            '- [Buying Guides]('.route('posts.index', ['type' => 'tutorial']).'): Side-by-side comparisons and category guides.',
+            '- [Current Deals]('.route('deals.index').'): Active affiliate offers.',
             '- [XML Sitemap]('.route('sitemap').'): Full search engine sitemap.',
             '',
             '## Product Categories',
@@ -109,7 +109,7 @@ class SitemapController extends Controller
 
         if ($reviews->isNotEmpty()) {
             $lines[] = '';
-            $lines[] = '## Latest Lab Reviews';
+            $lines[] = '## Latest Reviews';
             foreach ($reviews as $post) {
                 $date = ($post->published_at ?? $post->created_at)?->format('Y-m-d');
                 $lines[] = '- ['.$post->title.']('.route('posts.show', $post->slug).') ('.$date.'): '.$post->excerpt;

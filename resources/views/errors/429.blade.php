@@ -7,5 +7,5 @@
 @section('headline', 'Too Many Requests')
 
 @section('message')
-Our security system detected unusually rapid requests from your IP address. Please wait a moment before trying again.
+We received too many requests from your connection. Please wait a minute and try again.
 @endsection
