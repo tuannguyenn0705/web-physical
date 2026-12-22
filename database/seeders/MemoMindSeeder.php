@@ -68,7 +68,7 @@ class MemoMindSeeder extends Seeder
                 'type' => 'review',
                 'status' => 'published',
                 'is_featured' => true,
-                'published_at' => Carbon::create(2026, 12, 20, 9, 15, 0),
+                'published_at' => Carbon::create(2026, 12, 16, 9, 15, 0),
                 'content' => $this->content(),
             ]
         );

@@ -52,6 +52,8 @@ class MemoMindReviewTest extends TestCase
         $this->get(route('posts.show', MemoMindSeeder::POST_SLUG))
             ->assertOk()
             ->assertSee('Research-Based Review')
+            ->assertSee('Dec 16, 2026')
+            ->assertSee('"datePublished":"2026-12-16T09:15:00', false)
             ->assertSee('We have not worn these glasses.')
             ->assertSee('MemoMind One vs. Even G2')
             ->assertSee('Quick Answers &amp; Buyer FAQ', false)
