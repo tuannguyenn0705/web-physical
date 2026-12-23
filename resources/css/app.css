@@ -217,9 +217,10 @@
         background-color: #f8fafc !important;
     }
 
-    /* Header row styling */
-    .prose table thead th,
-    .prose table tbody tr:first-child td {
+    /* Header row styling. Editor tables without a <thead> use their first body row as the header. */
+    .prose table thead tr th,
+    .prose table thead tr th:first-child,
+    .prose table:not(:has(thead)) tbody tr:first-child td {
         background-color: #0f172a !important;
         color: #f8fafc !important;
         font-weight: 700 !important;
@@ -230,6 +231,11 @@
         border-right: 1px solid #1e293b !important;
     }
 
+    .prose table:not(:has(thead)) tbody tr:first-child td strong {
+        color: inherit !important;
+    }
+
+    .prose table thead + tbody tr:hover td,
     .prose table tbody tr:not(:first-child):hover td {
         background-color: #fef3c7 !important;
         color: #0f172a !important;
