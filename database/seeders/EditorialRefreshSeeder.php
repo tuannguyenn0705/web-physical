@@ -45,6 +45,7 @@ class EditorialRefreshSeeder extends Seeder
             PhysicalCatalogExpansionSeeder::class,
             FashionNicheSeeder::class,
             MemoMindSeeder::class,
+            BrainMdSeeder::class,
         ]);
 
         Setting::set('site_description', 'Product reviews and comparisons with prices, return policies, and the drawbacks to know before you buy.');
