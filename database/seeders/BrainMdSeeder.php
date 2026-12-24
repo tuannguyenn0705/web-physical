@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Models\Deal;
 use App\Models\Post;
 use App\Models\Tag;
@@ -24,15 +23,7 @@ class BrainMdSeeder extends Seeder
      */
     public function run(): void
     {
-        $category = Category::firstOrCreate(
-            ['slug' => 'fitness-recovery-tech'],
-            [
-                'name' => 'Fitness & Recovery Tech',
-                'description' => 'Reviews of smart rings, fitness bands, body composition scales, and GPS watches, including subscription costs.',
-                'order' => 6,
-                'is_active' => true,
-            ]
-        );
+        $category = CategorySeeder::ensure(CategorySeeder::FITNESS_SLUG);
 
         Deal::updateOrCreate(
             ['affiliate_url' => self::AFFILIATE_URL],

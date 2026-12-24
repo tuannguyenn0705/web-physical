@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
@@ -29,47 +28,9 @@ class PhysicalCatalogExpansionSeeder extends Seeder
             ]);
         }
 
-        $categoryDefaults = [
-            'audio-headphones' => [
-                'name' => 'Audio & Headphones',
-                'description' => 'Reviews of noise-cancelling and open-ear headphones, compared by comfort, battery life, features, and price.',
-                'order' => 1,
-            ],
-            'desk-setup-ergonomics' => [
-                'name' => 'Desk Setup & Ergonomics',
-                'description' => 'Reviews of keyboards, office chairs, monitor lights, and laptop docks, compared by specs, fit, and price.',
-                'order' => 2,
-            ],
-            'smart-home-appliances' => [
-                'name' => 'Smart Home & Appliances',
-                'description' => 'Reviews of robot vacuums, air purifiers, and pet fountains, with running costs and the limits to know before you buy.',
-                'order' => 3,
-            ],
-            'kitchen-coffee-gear' => [
-                'name' => 'Kitchen & Coffee Gear',
-                'description' => 'Reviews of espresso machines and drip coffee makers, compared by features, size, and price.',
-                'order' => 4,
-            ],
-            'edc-travel-gear' => [
-                'name' => 'Everyday Carry & Travel',
-                'description' => 'Reviews of AI glasses, travel cameras, power banks, wireless chargers, and carry-on bags.',
-                'order' => 5,
-            ],
-            'fitness-recovery-tech' => [
-                'name' => 'Fitness & Recovery Tech',
-                'description' => 'Reviews of smart rings, fitness bands, body composition scales, and GPS watches, including subscription costs.',
-                'order' => 6,
-            ],
-        ];
-
-        $categoryMap = [];
-        foreach ($categoryDefaults as $slug => $meta) {
-            $category = Category::firstOrCreate(
-                ['slug' => $slug],
-                array_merge($meta, ['is_active' => true])
-            );
-            $categoryMap[$slug] = $category->id;
-        }
+        $categoryMap = collect(array_keys(CategorySeeder::definitions()))
+            ->mapWithKeys(fn (string $slug): array => [$slug => CategorySeeder::ensure($slug)->id])
+            ->all();
 
         foreach ($this->articles($categoryMap) as $article) {
             $tagIds = [];
@@ -210,7 +171,7 @@ HTML,
                 'title' => 'Oura Ring 4 Review: Sleep Tracking, Battery Life, and the $5.99 Membership',
                 'excerpt' => 'Oura Ring 4 starts at $349 and tracks sleep, heart rate, and recovery for 5 to 8 days per charge. Full features cost $5.99 a month.',
                 'featured_image' => 'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=1400&q=85',
-                'category_id' => $categoryMap['fitness-recovery-tech'],
+                'category_id' => $categoryMap[CategorySeeder::FITNESS_SLUG],
                 'type' => 'review',
                 'published_at' => Carbon::create(2026, 11, 21, 14, 35, 0),
                 'tags' => ['Oura Ring 4', 'Smart Ring', 'Sleep Tracker', 'HRV', 'Wearables'],
@@ -826,7 +787,7 @@ HTML,
                 'title' => 'Qi2 25W Wireless Charging: What You Need and the First Chargers',
                 'excerpt' => 'Qi2 25W charges supported phones to about 50% in 25 minutes. Both the phone and the charger must support it. Here are the first models to support it.',
                 'featured_image' => 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&w=1400&q=85',
-                'category_id' => $categoryMap['edc-travel-gear'],
+                'category_id' => $categoryMap[CategorySeeder::AI_GADGETS_SLUG],
                 'type' => 'news',
                 'published_at' => Carbon::create(2026, 12, 13, 9, 30, 0),
                 'tags' => ['Qi2 25W', 'Qi2.2', 'Belkin UltraCharge', 'Anker', 'Wireless Charging', 'Hardware News'],

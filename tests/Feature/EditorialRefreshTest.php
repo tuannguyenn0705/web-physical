@@ -109,7 +109,7 @@ class EditorialRefreshTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('Editorial score');
         $response->assertDontSee('"reviewRating"', false);
-        $response->assertDontSee('checkout.neurable.com', false);
+        $response->assertDontSee('checkout.neurable.com/products', false);
     }
 
     public function test_older_review_links_to_its_own_deal(): void

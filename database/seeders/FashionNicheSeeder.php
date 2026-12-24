@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Models\Deal;
 use App\Models\Post;
 use App\Models\Tag;
@@ -16,7 +15,7 @@ class FashionNicheSeeder extends Seeder
     public const CATEGORY_SLUG = 'fashion-apparel-accessories';
 
     /**
-     * Seed the Fashion, Apparel & Accessories niche: category, partner deals, and 4 research-based reviews.
+     * Seed the fashion and gym clothing partners: categories, deals, and 4 research-based reviews.
      *
      * Idempotent: safe to run repeatedly on production with `php artisan db:seed --class=FashionNicheSeeder`.
      */
@@ -24,15 +23,10 @@ class FashionNicheSeeder extends Seeder
     {
         $author = $this->resolveAuthor();
 
-        $category = Category::updateOrCreate(
-            ['slug' => self::CATEGORY_SLUG],
-            [
-                'name' => 'Fashion, Apparel & Accessories',
-                'description' => 'Reviews of gym clothing, prom and bridesmaid dresses, human hair wigs, and gift jewelry, with notes on sizing, shipping, and returns.',
-                'order' => 7,
-                'is_active' => true,
-            ]
-        );
+        $categoryIds = [
+            self::CATEGORY_SLUG => CategorySeeder::ensure(self::CATEGORY_SLUG)->id,
+            CategorySeeder::FITNESS_SLUG => CategorySeeder::ensure(CategorySeeder::FITNESS_SLUG)->id,
+        ];
 
         foreach ($this->deals() as $deal) {
             Deal::updateOrCreate(
@@ -55,7 +49,7 @@ class FashionNicheSeeder extends Seeder
                     'title' => $article['title'],
                     'excerpt' => $article['excerpt'],
                     'featured_image' => $article['featured_image'],
-                    'category_id' => $category->id,
+                    'category_id' => $categoryIds[CategorySeeder::POST_CATEGORIES[$article['slug']] ?? self::CATEGORY_SLUG],
                     'user_id' => $author->id,
                     'type' => 'review',
                     'status' => 'published',

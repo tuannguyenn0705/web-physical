@@ -156,24 +156,24 @@
 
         {{-- 3. PHYSICAL PRODUCT CATEGORY SUB-NAVIGATION BAR (SINGLE LINE, NO WRAPPING) --}}
         <nav class="hidden lg:flex items-center justify-between gap-4 h-12 border-t border-slate-200/70 text-xs font-semibold text-slate-600">
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1 min-w-0">
+            <div class="flex items-center gap-0 xl:gap-1 overflow-x-auto no-scrollbar py-1 min-w-0">
                 <a href="{{ route('home') }}"
-                   class="px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request()->routeIs('home') ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
+                   class="hidden xl:block px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request()->routeIs('home') ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
                     Home
                 </a>
 
                 <a href="{{ route('posts.index', ['type' => 'review']) }}"
-                   class="px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 {{ request('type') === 'review' ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
+                   class="px-2 xl:px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 {{ request('type') === 'review' ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
                     <span>Reviews</span>
                 </a>
 
                 <a href="{{ route('posts.index', ['type' => 'tutorial']) }}"
-                   class="px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request('type') === 'tutorial' ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
+                   class="px-2 xl:px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request('type') === 'tutorial' ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
                     Buying Guides
                 </a>
 
                 <a href="{{ route('posts.index', ['type' => 'news']) }}"
-                   class="px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request('type') === 'news' ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
+                   class="px-2 xl:px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request('type') === 'news' ? 'bg-slate-900 text-white font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
                     Hardware News
                 </a>
 
@@ -183,7 +183,7 @@
                 @foreach($headerCategories as $navCat)
                     <a href="{{ route('categories.show', $navCat->slug) }}"
                        title="{{ $navCat->name }}"
-                       class="px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request()->is('categories/' . $navCat->slug) ? 'bg-amber-500 text-slate-950 font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
+                       class="px-2 xl:px-3 py-1.5 rounded-lg transition whitespace-nowrap shrink-0 {{ request()->is('categories/' . $navCat->slug) ? 'bg-amber-500 text-slate-950 font-bold' : 'hover:bg-slate-100 hover:text-slate-900' }}">
                         {{ Str::before(Str::before($navCat->name, ' &'), ',') }}
                     </a>
                 @endforeach

@@ -22,6 +22,7 @@ class CategoryController extends Controller
     public function create()
     {
         $parentCategories = Category::active()->root()->orderBy('name')->get();
+
         return view('admin.categories.create', compact('parentCategories'));
     }
 
@@ -30,6 +31,8 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'meta_title' => 'nullable|string|max:60',
+            'intro' => 'nullable|string',
             'parent_id' => 'nullable|exists:categories,id',
             'order' => 'integer|min:0',
             'is_active' => 'boolean',
@@ -64,14 +67,15 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'meta_title' => 'nullable|string|max:60',
+            'intro' => 'nullable|string',
             'parent_id' => 'nullable|exists:categories,id',
             'order' => 'integer|min:0',
             'is_active' => 'boolean',
             'image' => 'nullable|image|max:2048',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']);
-
+        // Giữ nguyên slug khi sửa tên để URL đã được Google lập chỉ mục không bị 404.
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('categories', 'public');
         }
@@ -85,6 +89,7 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         $category->delete();
+
         return redirect()->route('admin.categories.index')
             ->with('success', 'Danh mục đã được xóa!');
     }
