@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Models\Deal;
 use App\Models\Post;
 use App\Models\Tag;
@@ -30,15 +29,7 @@ class KittySpoutSeeder extends Seeder
             ]);
         }
 
-        $category = Category::updateOrCreate(
-            ['slug' => 'smart-home-appliances'],
-            [
-                'name' => 'Smart Home & Appliances',
-                'description' => 'Reviews of robot vacuums, air purifiers, and pet fountains, with running costs and the limits to know before you buy.',
-                'order' => 3,
-                'is_active' => true,
-            ]
-        );
+        $category = CategorySeeder::ensure('smart-home-appliances');
 
         $tagNames = [
             'KittySpout',

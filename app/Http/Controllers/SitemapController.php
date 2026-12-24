@@ -17,6 +17,7 @@ class SitemapController extends Controller
     {
         $posts = Post::published()->latest('updated_at')->get();
         $categories = Category::active()
+            ->whereHas('posts', fn ($query) => $query->published())
             ->withMax(['posts' => fn ($query) => $query->published()], 'updated_at')
             ->get();
         $pages = Page::active()->get();
@@ -90,7 +91,7 @@ class SitemapController extends Controller
         $lines = [
             '# VerdictTC.com',
             '',
-            '> Product reviews, news, and buying guides covering audio, desk setup, smart home appliances, kitchen and coffee gear, everyday carry, fitness and recovery tech, and fashion. Each review lists specs, the price when reviewed, pros and cons, and whether the product was used hands-on or reviewed from research.',
+            '> Product reviews, news, and buying guides covering headphones, AI gadgets and phone accessories, fitness and health gear, home appliances and pet care, coffee gear, desk setup, travel gear, and fashion. Each review lists specs, the price when reviewed, pros and cons, and whether the product was used hands-on or reviewed from research.',
             '',
             '## Core Sections',
             '- [Homepage]('.route('home').'): Featured reviews, news, and current deals.',

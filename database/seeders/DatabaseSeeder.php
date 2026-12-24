@@ -41,61 +41,12 @@ class DatabaseSeeder extends Seeder
         // Remove all other users so only verdictlab@gmail.com exists
         User::where('id', '!=', $admin->id)->delete();
 
-        // === 2. Create Physical Product Categories (E-Commerce & Affiliate Pillars) ===
-        $categories = [
-            [
-                'name' => 'Audio & Headphones',
-                'slug' => 'audio-headphones',
-                'description' => EditorialRefreshSeeder::categoryDescriptions()['audio-headphones'],
-                'order' => 1,
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Desk Setup & Ergonomics',
-                'slug' => 'desk-setup-ergonomics',
-                'description' => EditorialRefreshSeeder::categoryDescriptions()['desk-setup-ergonomics'],
-                'order' => 2,
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Smart Home & Appliances',
-                'slug' => 'smart-home-appliances',
-                'description' => EditorialRefreshSeeder::categoryDescriptions()['smart-home-appliances'],
-                'order' => 3,
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Kitchen & Coffee Gear',
-                'slug' => 'kitchen-coffee-gear',
-                'description' => EditorialRefreshSeeder::categoryDescriptions()['kitchen-coffee-gear'],
-                'order' => 4,
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Everyday Carry & Travel',
-                'slug' => 'edc-travel-gear',
-                'description' => EditorialRefreshSeeder::categoryDescriptions()['edc-travel-gear'],
-                'order' => 5,
-                'is_active' => true,
-            ],
-            [
-                'name' => 'Fitness & Recovery Tech',
-                'slug' => 'fitness-recovery-tech',
-                'description' => EditorialRefreshSeeder::categoryDescriptions()['fitness-recovery-tech'],
-                'order' => 6,
-                'is_active' => true,
-            ],
-        ];
-
-        $categoryMap = [];
-        foreach ($categories as $cat) {
-            $createdCat = Category::updateOrCreate(['slug' => $cat['slug']], $cat);
-            $categoryMap[$cat['slug']] = $createdCat->id;
-        }
+        // === 2. Create the product categories ===
+        $this->call(CategorySeeder::class);
 
         // === 3. Remove old posts and categories that are not part of the product catalog ===
         Post::query()->delete();
-        Category::whereNotIn('slug', array_keys($categoryMap))->delete();
+        Category::whereNotIn('slug', array_keys(CategorySeeder::definitions()))->delete();
 
         // === 4. Seed the general retail deals ===
         $this->call(DealSeeder::class);

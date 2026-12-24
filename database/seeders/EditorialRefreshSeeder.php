@@ -20,9 +20,7 @@ class EditorialRefreshSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (self::categoryDescriptions() as $slug => $description) {
-            Category::where('slug', $slug)->update(['description' => $description]);
-        }
+        $this->call(CategorySeeder::class);
 
         $this->refreshOlderReviews();
 
@@ -46,6 +44,7 @@ class EditorialRefreshSeeder extends Seeder
             FashionNicheSeeder::class,
             MemoMindSeeder::class,
             BrainMdSeeder::class,
+            SpeakOnSeeder::class,
         ]);
 
         Setting::set('site_description', 'Product reviews and comparisons with prices, return policies, and the drawbacks to know before you buy.');
@@ -96,22 +95,6 @@ class EditorialRefreshSeeder extends Seeder
                 )->id)->all()
             );
         }
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public static function categoryDescriptions(): array
-    {
-        return [
-            'audio-headphones' => 'Reviews of noise-cancelling and open-ear headphones, compared by comfort, battery life, features, and price.',
-            'desk-setup-ergonomics' => 'Reviews of keyboards, office chairs, monitor lights, and laptop docks, compared by specs, fit, and price.',
-            'smart-home-appliances' => 'Reviews of robot vacuums, air purifiers, and pet fountains, with running costs and the limits to know before you buy.',
-            'kitchen-coffee-gear' => 'Reviews of espresso machines and drip coffee makers, compared by features, size, and price.',
-            'edc-travel-gear' => 'Reviews of AI glasses, travel cameras, power banks, wireless chargers, and carry-on bags.',
-            'fitness-recovery-tech' => 'Reviews of smart rings, fitness bands, body composition scales, and GPS watches, including subscription costs.',
-            'fashion-apparel-accessories' => 'Reviews of gym clothing, prom and bridesmaid dresses, human hair wigs, and gift jewelry, with notes on sizing, shipping, and returns.',
-        ];
     }
 
     /**
@@ -336,7 +319,7 @@ HTML,
             ],
             [
                 'slug' => 'garmin-fenix-8-amoled-vs-apple-watch-ultra-2-ultimate-outdoor-gps-watch-test',
-                'category' => 'fitness-recovery-tech',
+                'category' => CategorySeeder::FITNESS_SLUG,
                 'tags' => ['Garmin', 'GPS Watches'],
                 'type' => 'review',
                 'title' => 'Garmin Fenix 8 AMOLED vs. Apple Watch Ultra 2: Battery, Maps, and Price',

@@ -11,10 +11,21 @@ class Category extends Model
 {
     use HasFactory;
 
+    /**
+     * Renamed category slugs. The old URLs redirect permanently to the new ones.
+     *
+     * @var array<string, string>
+     */
+    public const LEGACY_SLUGS = [
+        'fitness-recovery-tech' => 'fitness-health-gear',
+    ];
+
     protected $fillable = [
         'name',
         'slug',
         'description',
+        'meta_title',
+        'intro',
         'image',
         'parent_id',
         'order',

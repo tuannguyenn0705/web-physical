@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Models\Deal;
 use App\Models\Post;
 use App\Models\Tag;
@@ -29,15 +28,7 @@ class NeurableOneSeeder extends Seeder
             ]);
         }
 
-        $category = Category::updateOrCreate(
-            ['slug' => 'audio-headphones'],
-            [
-                'name' => 'Audio & Headphones',
-                'description' => 'Reviews of noise-cancelling and open-ear headphones, compared by comfort, battery life, features, and price.',
-                'order' => 1,
-                'is_active' => true,
-            ]
-        );
+        $category = CategorySeeder::ensure('audio-headphones');
 
         $tagNames = [
             'Neurable One',

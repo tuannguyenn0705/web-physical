@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Deal;
 use App\Models\Post;
 use App\Models\User;
+use Database\Seeders\CategorySeeder;
 use Database\Seeders\FashionNicheSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,11 +29,13 @@ class FashionNicheReviewTest extends TestCase
 
         $category = Category::where('slug', FashionNicheSeeder::CATEGORY_SLUG)->firstOrFail();
         $this->assertTrue($category->is_active);
-        $this->assertSame('Fashion, Apparel & Accessories', $category->name);
+        $this->assertSame('Fashion, Wigs & Jewelry', $category->name);
 
         $posts = Post::published()->whereIn('slug', self::REVIEW_SLUGS)->get();
         $this->assertCount(4, $posts);
-        $this->assertTrue($posts->every(fn (Post $post): bool => $post->type === 'review' && $post->category_id === $category->id));
+        $this->assertTrue($posts->every(fn (Post $post): bool => $post->type === 'review'));
+        $this->assertSame(3, $category->posts()->count());
+        $this->assertSame(CategorySeeder::FITNESS_SLUG, $posts->firstWhere('slug', self::REVIEW_SLUGS[0])->category->slug);
         $this->assertCount(4, $posts->map(fn (Post $post) => $post->published_at->toDateString())->unique());
 
         $this->assertSame(4, Deal::count());
@@ -110,12 +113,13 @@ class FashionNicheReviewTest extends TestCase
 
         $this->get(route('categories.show', FashionNicheSeeder::CATEGORY_SLUG))
             ->assertOk()
-            ->assertSee('Fashion, Apparel &amp; Accessories', false)
-            ->assertSee('Danbury Mint Review 2026');
+            ->assertSee('Fashion, Wigs &amp; Jewelry', false)
+            ->assertSee('Danbury Mint Review 2026')
+            ->assertDontSee('Gorilla Wear Review 2026');
 
         $this->get(route('llms'))
             ->assertOk()
-            ->assertSee('Fashion, Apparel & Accessories', false)
+            ->assertSee('Fashion, Wigs & Jewelry', false)
             ->assertSee('Gorilla Wear Review 2026', false);
 
         $this->get(route('sitemap'))

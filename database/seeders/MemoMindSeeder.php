@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Models\Deal;
 use App\Models\Post;
 use App\Models\Tag;
@@ -24,15 +23,7 @@ class MemoMindSeeder extends Seeder
      */
     public function run(): void
     {
-        $category = Category::firstOrCreate(
-            ['slug' => 'edc-travel-gear'],
-            [
-                'name' => 'Everyday Carry & Travel',
-                'description' => 'Reviews of AI glasses, travel cameras, power banks, wireless chargers, and carry-on bags.',
-                'order' => 5,
-                'is_active' => true,
-            ]
-        );
+        $category = CategorySeeder::ensure(CategorySeeder::AI_GADGETS_SLUG);
 
         Deal::updateOrCreate(
             ['affiliate_url' => self::AFFILIATE_URL],

@@ -86,7 +86,7 @@
                 </a>
 
                 <p class="text-sm text-slate-400 leading-relaxed max-w-sm">
-                    Reviews and buying guides for headphones, home appliances, desk gear, wearables, and clothing.
+                    Reviews and buying guides for headphones, AI gadgets, fitness gear, home appliances, desk gear, and fashion.
                 </p>
 
                 <div class="pt-3 space-y-2 border-t border-slate-800/80 text-xs text-slate-400 max-w-sm">
