@@ -21,7 +21,7 @@ class CategoryStructureTest extends TestCase
     private const EXPECTED = [
         'audio-headphones' => ['neurable-one', 'shokz-openrun', 'sony-wh-1000xm5', 'sony-wh-1000xm6'],
         'ai-gadgets-phone-accessories' => ['memomind-one', 'qi2-2-25w', 'speakon-review'],
-        'fitness-health-gear' => ['brainmd-review', 'garmin-fenix', 'gorilla-wear', 'humehealth-review', 'oura-ring'],
+        'fitness-health-gear' => ['brainmd-review', 'garmin-fenix', 'gorilla-wear', 'humehealth-review', 'oura-ring', 'physicians-choice'],
         'smart-home-appliances' => ['kittyspout-cat', 'roborock-s8', 'roborock-saros', 'the-7-best-hepa'],
         'kitchen-coffee-gear' => ['breville-barista', 'fellow-aiden', 'ninja-luxe'],
         'desk-setup-ergonomics' => ['benq-screenbar', 'herman-miller', 'keychron-q1', 'thunderbolt-5'],
@@ -31,7 +31,7 @@ class CategoryStructureTest extends TestCase
 
     public function test_full_catalog_puts_every_review_in_the_right_category(): void
     {
-        $this->travelTo('2026-12-24 12:00:00');
+        $this->travelTo('2026-12-25 12:00:00');
         User::factory()->create();
         $this->seed(EditorialRefreshSeeder::class);
 

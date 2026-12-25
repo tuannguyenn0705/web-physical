@@ -45,6 +45,7 @@ class EditorialRefreshSeeder extends Seeder
             MemoMindSeeder::class,
             BrainMdSeeder::class,
             SpeakOnSeeder::class,
+            PhysiciansChoiceSeeder::class,
         ]);
 
         Setting::set('site_description', 'Product reviews and comparisons with prices, return policies, and the drawbacks to know before you buy.');
